@@ -1,0 +1,57 @@
+name: 안드로이드 APK 클라우드 빌드
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mobile_shell_android/**'
+      - '.github/workflows/build-android-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: JDK 17 설정
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle 설정
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: 안드로이드 APK 빌드
+        working-directory: mobile_shell_android
+        run: gradle assembleDebug --no-daemon
+
+      - name: APK 파일 이름 정리
+        run: |
+          mkdir -p dist
+          cp mobile_shell_android/app/build/outputs/apk/debug/app-debug.apk dist/daegyeol-ninjawang-android.apk
+
+      - name: 빌드 아티팩트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: daegyeol-ninjawang-android-apk
+          path: dist/daegyeol-ninjawang-android.apk
+
+      - name: 최신 APK 릴리즈 배포 (휴대폰 바로 다운로드용)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest-apk >/dev/null 2>&1; then
+            gh release upload latest-apk dist/daegyeol-ninjawang-android.apk --clobber
+          else
+            gh release create latest-apk dist/daegyeol-ninjawang-android.apk \
+              --title "대결 닌자냥 안드로이드 앱 (최초 1회 설치용 APK)" \
+              --notes "안드로이드 휴대폰에 최초 1회만 설치하면 됩니다. 이후 게임 수정 사항은 APK 재설치 없이 앱을 열 때마다 자동으로 반영됩니다."
+          fi
