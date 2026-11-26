@@ -1,0 +1,26 @@
+{
+  "name": "대결 닌자냥",
+  "short_name": "대결 닌자냥",
+  "description": "25종 고양이 닌자 5×5 일본 기왓집 스텔스 대전 게임",
+  "start_url": "./index.html",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141928",
+  "theme_color": "#141928",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "../assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

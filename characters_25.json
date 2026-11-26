@@ -1,0 +1,418 @@
+{
+  "gameTitle": "대결 닌자냥",
+  "boardSize": 5,
+  "balanceRule": "모든 캐릭터는 능력치(HP 100, 공격력 20, 초기 아이템)가 100% 동일하며, 캐릭터 고유 특성은 제외하고 등급·배경색·2D 비주얼 디자인 개성만 차별화합니다.",
+  "artDirection": {
+    "style": "냥냥기사단(NyangNyang Knights) 스타일 고디테일 2D 모바일 RPG 고양이 영웅 일러스트 (2.5등신 영웅 프로포션, 복슬복슬한 볼털·귀 솜털·풍성한 꼬리, 캐릭터별 완전히 차별화된 눈매·눈썹·입 표정, 3톤 셀 셰이딩과 금속 광택)",
+    "backgroundRule": "화려한 배경을 배제하고 등급별 쨍한 원색(#808080/#2563EB/#7C3AED/#EAB308/#DC2626) + 은은한 하프톤/비네팅만 사용하여 6x6 타일과 4열 도감 그리드에서 시인성을 극대화"
+  },
+  "tiers": [
+    { "id": "basic", "name": "기본", "stamp": "기", "bgHex": "#808080", "bgLightHex": "#9CA3AF", "bgDarkHex": "#4B5563", "priceYeopjeon": 0, "count": 5 },
+    { "id": "rare", "name": "희귀", "stamp": "희", "bgHex": "#2563EB", "bgLightHex": "#3B82F6", "bgDarkHex": "#1D4ED8", "priceYeopjeon": 300, "count": 5 },
+    { "id": "hero", "name": "영웅", "stamp": "영", "bgHex": "#7C3AED", "bgLightHex": "#8B5CF6", "bgDarkHex": "#5B21B6", "priceYeopjeon": 500, "count": 7 },
+    { "id": "legend", "name": "전설", "stamp": "전", "bgHex": "#EAB308", "bgLightHex": "#FACC15", "bgDarkHex": "#A16207", "priceYeopjeon": 800, "count": 5 },
+    { "id": "mythic", "name": "신화", "stamp": "신", "bgHex": "#DC2626", "bgLightHex": "#EF4444", "bgDarkHex": "#991B1B", "priceYeopjeon": 1500, "count": 3 }
+  ],
+  "characters": [
+    {
+      "index": 1,
+      "id": "ninja_nyang",
+      "name": "닌자냥",
+      "tier": "basic",
+      "tierName": "기본",
+      "bgHex": "#808080",
+      "priceYeopjeon": 0,
+      "concept": "정통 검정 닌자 복면과 붉은 머리띠를 두른 기본 고양이 닌자",
+      "visualGuide": {
+        "furColor": "치즈 태비(주황 줄무늬)",
+        "pose": "양발을 모으고 정면을 바라보는 당당한 기본 자세",
+        "outfitAndProps": "남색 닌자 두건, 붉은 머리띠, 작은 수리검 1개",
+        "expression": "또렷하고 반짝이는 동그란 눈, 앙다문 입"
+      }
+    },
+    {
+      "index": 2,
+      "id": "alley_nyang",
+      "name": "골목냥",
+      "tier": "basic",
+      "tierName": "기본",
+      "bgHex": "#808080",
+      "priceYeopjeon": 0,
+      "concept": "동네 골목을 누비는 반창고 붙인 터프한 고등어태비 고양이",
+      "visualGuide": {
+        "furColor": "회색 고등어 태비",
+        "pose": "한쪽 앞발을 허리에 올린 건방진 자세",
+        "outfitAndProps": "콧등 위 흰 반창고, 낡은 녹색 목수건, 한쪽 귀 살짝 갈라짐",
+        "expression": "씩 웃는 장난스러운 눈매"
+      }
+    },
+    {
+      "index": 3,
+      "id": "swift_nyang",
+      "name": "날쌘냥",
+      "tier": "basic",
+      "tierName": "기본",
+      "bgHex": "#808080",
+      "priceYeopjeon": 0,
+      "concept": "바람처럼 빠르게 달리는 날렵한 턱시도 고양이 닌자",
+      "visualGuide": {
+        "furColor": "검정·흰색 턱시도 무늬",
+        "pose": "몸을 앞으로 살짝 숙이고 곧 튀어나갈 듯한 질주 준비 자세",
+        "outfitAndProps": "뒤로 길게 펄럭이는 청록색 머플러, 발목 붕대",
+        "expression": "날카롭고 집중한 눈빛"
+      }
+    },
+    {
+      "index": 4,
+      "id": "foodie_nyang",
+      "name": "먹보냥",
+      "tier": "basic",
+      "tierName": "기본",
+      "bgHex": "#808080",
+      "priceYeopjeon": 0,
+      "concept": "생선구이와 주먹밥을 끌어안은 통통한 삼색 고양이",
+      "visualGuide": {
+        "furColor": "통통한 삼색(흰색·주황·갈색) 털",
+        "pose": "배를 둥글게 내밀고 주먹밥을 양손에 꼭 쥔 앉은 자세",
+        "outfitAndProps": "입가에 묻은 밥풀, 노란 턱받이, 김 삼각주먹밥과 생선꼬리 소품",
+        "expression": "행복하게 초승달 모양으로 웃는 눈과 볼터치"
+      }
+    },
+    {
+      "index": 5,
+      "id": "timid_nyang",
+      "name": "쫄보냥",
+      "tier": "basic",
+      "tierName": "기본",
+      "bgHex": "#808080",
+      "priceYeopjeon": 0,
+      "concept": "작은 소리에도 화들짝 놀라 몸을 웅크리는 겁쟁이 아기 고양이",
+      "visualGuide": {
+        "furColor": "연한 크림 베이지색 털",
+        "pose": "눈을 꼭 감고 두 귀를 바짝 쫑긋 세운 채 앞발로 몸을 감싸며 바닥에 웅크린 포즈",
+        "outfitAndProps": "머리 위 작은 땀방울 아이콘, 헐렁한 낡은 천 망토, 바짝 말린 꼬리",
+        "expression": "질끈 감은 '><' 눈과 떨리는 작은 입"
+      }
+    },
+    {
+      "index": 6,
+      "id": "amhaeng_nyang",
+      "name": "암행냥",
+      "tier": "rare",
+      "tierName": "희귀",
+      "bgHex": "#2563EB",
+      "priceYeopjeon": 300,
+      "concept": "조선 암행어사 갓과 망토를 두르고 마패를 든 정의로운 감찰 고양이",
+      "visualGuide": {
+        "furColor": "깔끔한 백색·연회색 포인트 털",
+        "pose": "한 손으로 둥근 마패를 당당히 들어 올린 포즈",
+        "outfitAndProps": "검은 전통 갓(끈 장식 포함), 짙은 남색 도포와 펄럭이는 암행어사 망토, 구리 마패",
+        "expression": "근엄하고 정의로운 반짝이는 눈빛"
+      }
+    },
+    {
+      "index": 7,
+      "id": "mummy_nyang",
+      "name": "미라냥",
+      "tier": "rare",
+      "tierName": "희귀",
+      "bgHex": "#2563EB",
+      "priceYeopjeon": 300,
+      "concept": "온몸에 고대 붕대를 둘둘 감고 느릿하게 걷는 미라 고양이",
+      "visualGuide": {
+        "furColor": "붕대 사이로 보이는 짙은 회갈색 털",
+        "pose": "양 앞발을 앞으로 나란히 내민 귀여운 미라 워킹 자세",
+        "outfitAndProps": "낡은 아이보리 붕대 감김, 풀려 나부끼는 붕대 끝자락, 이마의 작은 부적",
+        "expression": "붕대 틈으로 반짝이는 노란 눈동자"
+      }
+    },
+    {
+      "index": 8,
+      "id": "thief_nyang",
+      "name": "도둑냥",
+      "tier": "rare",
+      "tierName": "희귀",
+      "bgHex": "#2563EB",
+      "priceYeopjeon": 300,
+      "concept": "엽전 보따리를 등에 메고 살금살금 움직이는 괴도 고양이",
+      "visualGuide": {
+        "furColor": "검은 고양이",
+        "pose": "한 발을 들고 살금살금 걷는 은신 자세",
+        "outfitAndProps": "눈가 검은 도둑 안대, 녹색 당초무늬 보자기 보따리(등에 멨음), 삐져나온 황금 엽전",
+        "expression": "능글맞게 한쪽 눈썹을 치켜올린 표정"
+      }
+    },
+    {
+      "index": 9,
+      "id": "doggy_nyang",
+      "name": "개냥이",
+      "tier": "rare",
+      "tierName": "희귀",
+      "bgHex": "#2563EB",
+      "priceYeopjeon": 300,
+      "concept": "강아지 귀 후드를 쓰고 꼬리를 흔드는 해맑은 개냥이",
+      "visualGuide": {
+        "furColor": "따뜻한 연갈색·크림색 털",
+        "pose": "앞발을 들썩이며 신나게 반기는 자세",
+        "outfitAndProps": "처진 강아지 귀가 달린 갈색 후드, 빨간 목줄과 뼈다귀 모양 명찰",
+        "expression": "혀를 살짝 내밀고 초롱초롱 웃는 해맑은 얼굴"
+      }
+    },
+    {
+      "index": 10,
+      "id": "pirate_nyang",
+      "name": "해적냥",
+      "tier": "rare",
+      "tierName": "희귀",
+      "bgHex": "#2563EB",
+      "priceYeopjeon": 300,
+      "concept": "생선뼈 해골 모자와 안대를 쓴 거친 바다의 해적 고양이",
+      "visualGuide": {
+        "furColor": "짙은 주황·갈색 얼룩 고양이",
+        "pose": "작은 커틀러스 해적검을 어깨에 걸친 호쾌한 자세",
+        "outfitAndProps": "생선뼈 마크가 그려진 검은 해적 선장 모자, 한쪽 눈 안대, 빨간 줄무늬 두건",
+        "expression": "호탕하게 웃는 한쪽 눈과 송곳니"
+      }
+    },
+    {
+      "index": 11,
+      "id": "shadow_nyang",
+      "name": "그림자냥",
+      "tier": "hero",
+      "tierName": "영웅",
+      "bgHex": "#7C3AED",
+      "priceYeopjeon": 500,
+      "concept": "어둠 속 연기처럼 스며드는 칠흑 그림자 암살 고양이",
+      "visualGuide": {
+        "furColor": "칠흑 같은 순수 흑묘",
+        "pose": "그림자 연기가 발밑에서 피어오르는 낮은 은신 포즈",
+        "outfitAndProps": "보랏빛 테두리의 검은 암살 복면, 손에 쥔 그림자 쿠나이 2자루, 은은한 보라 연기",
+        "expression": "어둠 속에서 붉은 보랏빛으로 빛나는 날카로운 눈"
+      }
+    },
+    {
+      "index": 12,
+      "id": "wind_nyang",
+      "name": "풍운냥",
+      "tier": "hero",
+      "tierName": "영웅",
+      "bgHex": "#7C3AED",
+      "priceYeopjeon": 500,
+      "concept": "구름과 바람을 가르는 방랑 검객 고양이",
+      "visualGuide": {
+        "furColor": "청회색 러시안블루풍 털",
+        "pose": "칼자루에 앞발을 올리고 바람을 맞는 당당한 포즈",
+        "outfitAndProps": "넓은 대나무 삿갓(살짝 기울여 씀), 청록·흰색 구름 문양 도포, 허리의 일본도",
+        "expression": "여유롭고 카리스마 있는 반눈 표정"
+      }
+    },
+    {
+      "index": 13,
+      "id": "arcane_nyang",
+      "name": "비술냥",
+      "tier": "hero",
+      "tierName": "영웅",
+      "bgHex": "#7C3AED",
+      "priceYeopjeon": 500,
+      "concept": "부적과 고대 두루마리로 인술을 펼치는 신비한 주술사 고양이",
+      "visualGuide": {
+        "furColor": "샴 고양이(크림 몸통, 짙은 초콜릿 얼굴·귀)",
+        "pose": "양 앞발을 모아 주술 인을 맺고 주변에 부적 3장을 띄운 포즈",
+        "outfitAndProps": "보라·금색 음양사풍 도포, 목의 붉은 염주, 공중에 떠 있는 노란 부적들",
+        "expression": "신비롭게 빛나는 푸른 눈동자"
+      }
+    },
+    {
+      "index": 14,
+      "id": "sphinx_nyang",
+      "name": "스핑크스냥",
+      "tier": "hero",
+      "tierName": "영웅",
+      "bgHex": "#7C3AED",
+      "priceYeopjeon": 500,
+      "concept": "황금 파라오 두건을 쓴 고대 사막의 수수께끼 고양이",
+      "visualGuide": {
+        "furColor": "매끈한 살구·연회색 스핑크스 고양이(큰 뾰족 귀)",
+        "pose": "앞발을 가지런히 모으고 위엄 있게 앉은 스핑크스 포즈",
+        "outfitAndProps": "파란·황금 줄무늬 파라오 네메스 두건, 황금 목걸이 장식, 이마의 작은 황금 코브라 문양",
+        "expression": "도도하고 고귀하게 내려다보는 금빛 눈"
+      }
+    },
+    {
+      "index": 15,
+      "id": "guardian_nyang",
+      "name": "수호냥",
+      "tier": "hero",
+      "tierName": "영웅",
+      "bgHex": "#7C3AED",
+      "priceYeopjeon": 500,
+      "concept": "묵직한 동양 갑옷과 방패를 든 천수각의 수호 기사 고양이",
+      "visualGuide": {
+        "furColor": "듬직한 회백색 털",
+        "pose": "방패를 앞으로 세우고 굳건히 버티는 수비 포즈",
+        "outfitAndProps": "은빛·남색 동양 경갑옷, 황금 테두리 팔각 목재/철 방패, 투구 머리띠",
+        "expression": "흔들림 없는 듬직하고 진지한 눈빛"
+      }
+    },
+    {
+      "index": 16,
+      "id": "devil_nyang",
+      "name": "악마냥",
+      "tier": "hero",
+      "tierName": "영웅",
+      "bgHex": "#7C3AED",
+      "priceYeopjeon": 500,
+      "concept": "작은 뿔과 박쥐 날개, 화살표 꼬리를 가진 장난꾸러기 악마 고양이",
+      "visualGuide": {
+        "furColor": "짙은 자주빛 검정 털",
+        "pose": "장난스럽게 한쪽 발을 들고 삼지창을 쥔 포즈",
+        "outfitAndProps": "붉은 악마 뿔 2개, 등 뒤 작은 박쥐 날개, 끝이 뾰족한 악마 꼬리, 미니 붉은 삼지창",
+        "expression": "장난기 가득한 붉은 눈과 삐죽 나온 작은 송곳니"
+      }
+    },
+    {
+      "index": 17,
+      "id": "angel_nyang",
+      "name": "천사냥",
+      "tier": "hero",
+      "tierName": "영웅",
+      "bgHex": "#7C3AED",
+      "priceYeopjeon": 500,
+      "concept": "황금 광륜과 보송한 흰 날개를 달고 둥실 떠 있는 천사 고양이",
+      "visualGuide": {
+        "furColor": "눈부시게 뽀얀 순백 페르시안풍 털",
+        "pose": "살짝 공중에 둥실 떠서 두 앞발을 모은 온화한 포즈",
+        "outfitAndProps": "머리 위 빛나는 황금 링(광륜), 등 뒤 하얀 깃털 날개, 하늘색 리본",
+        "expression": "선하고 평화롭게 미소 짓는 하늘빛 눈"
+      }
+    },
+    {
+      "index": 18,
+      "id": "white_tiger_nyang",
+      "name": "백호냥",
+      "tier": "legend",
+      "tierName": "전설",
+      "bgHex": "#EAB308",
+      "priceYeopjeon": 800,
+      "concept": "동양 신수 백호의 기운을 품은 위엄 넘치는 호랑이 무늬 고양이",
+      "visualGuide": {
+        "furColor": "순백 털에 선명한 검은 호랑이 줄무늬와 이마의 '王' 무늬",
+        "pose": "앞발을 힘차게 내딛으며 포효 직전의 웅장한 자세",
+        "outfitAndProps": "황금 견갑과 붉은 매듭 허리띠, 주변을 감도는 은은한 청백 영기",
+        "expression": "위엄 있고 강렬한 금빛 호안"
+      }
+    },
+    {
+      "index": 19,
+      "id": "illusion_nyang",
+      "name": "환영냥",
+      "tier": "legend",
+      "tierName": "전설",
+      "bgHex": "#EAB308",
+      "priceYeopjeon": 800,
+      "concept": "여우 가면과 흩날리는 꽃잎·잔상으로 상대를 홀리는 환술 고양이",
+      "visualGuide": {
+        "furColor": "우아한 은백색과 연분홍 끝털",
+        "pose": "한 손에 화려한 부채를 들고 우아하게 몸을 돌린 포즈",
+        "outfitAndProps": "머리 옆에 비스듬히 쓴 붉은 문양 흰 여우 가면, 황금 벚꽃 부채, 반투명 환영 잔상 2개",
+        "expression": "신비롭게 살짝 웃는 오드아이(금색·보라색)"
+      }
+    },
+    {
+      "index": 20,
+      "id": "chrono_nyang",
+      "name": "시공냥",
+      "tier": "legend",
+      "tierName": "전설",
+      "bgHex": "#EAB308",
+      "priceYeopjeon": 800,
+      "concept": "모래시계와 시계 바늘, 시간 포탈을 다루는 시간여행 고양이",
+      "visualGuide": {
+        "furColor": "감청·크림 투톤 털",
+        "pose": "한 손에 빛나는 황금 모래시계를 들어 올리고 등 뒤에 시간 포탈이 열린 포즈",
+        "outfitAndProps": "황금 모래시계, 등 뒤에서 회전하는 로마숫자 시계 바늘 링, 빛나는 청금색 시간 포탈, 스팀펑크풍 고글",
+        "expression": "모든 시간을 꿰뚫어 보는 총명한 금빛 눈"
+      }
+    },
+    {
+      "index": 21,
+      "id": "dracula_nyang",
+      "name": "드라쿨라냥",
+      "tier": "legend",
+      "tierName": "전설",
+      "bgHex": "#EAB308",
+      "priceYeopjeon": 800,
+      "concept": "높은 깃의 검붉은 백작 망토를 걸친 고귀한 흡혈귀 고양이",
+      "visualGuide": {
+        "furColor": "창백한 회백색 털과 단정히 넘긴 검은 앞머리",
+        "pose": "한쪽 망토로 얼굴 하반부를 살짝 가린 고풍스러운 백작 포즈",
+        "outfitAndProps": "안감이 진홍색인 높은 깃 검은 망토, 붉은 보석 브로치, 주변의 미니 박쥐 실루엣 2마리",
+        "expression": "고혹적인 진홍 눈빛과 하얗게 반짝이는 쌍송곳니"
+      }
+    },
+    {
+      "index": 22,
+      "id": "phoenix_nyang",
+      "name": "불사조냥",
+      "tier": "legend",
+      "tierName": "전설",
+      "bgHex": "#EAB308",
+      "priceYeopjeon": 800,
+      "concept": "타오르는 황금·주홍 깃털 날개를 펼친 영원한 불꽃 고양이",
+      "visualGuide": {
+        "furColor": "황금빛과 주홍색이 어우러진 화사한 털",
+        "pose": "불꽃 날개를 좌우로 활짝 펼치고 늠름하게 선 포즈",
+        "outfitAndProps": "머리 위 불사조 깃털 장식, 등 뒤 타오르는 황금·적색 불꽃 날개, 불티 파티클",
+        "expression": "열정적으로 불타오르는 황금 눈동자"
+      }
+    },
+    {
+      "index": 23,
+      "id": "primordial_nyang",
+      "name": "태초냥",
+      "tier": "mythic",
+      "tierName": "신화",
+      "bgHex": "#DC2626",
+      "priceYeopjeon": 1500,
+      "concept": "세상의 시작을 품은 최상위 신화 등급의 창세 신성 고양이",
+      "visualGuide": {
+        "furColor": "진주빛 순백과 황금빛이 감도는 신성한 털",
+        "pose": "성스러운 후광을 등지고 공중에 위엄 있게 부유하는 최상위 신화 포즈",
+        "outfitAndProps": "찬란한 황금·백색 신성한 오라, 몸과 망토에 수놓아진 별빛·성운 문양, 화려한 태양·초승달 황금 왕관과 천의(하늘 비단) 장식",
+        "expression": "신비롭고 압도적인 우주를 담은 금빛 성운 눈동자"
+      }
+    },
+    {
+      "index": 24,
+      "id": "thunder_punish_nyang",
+      "name": "천벌냥",
+      "tier": "mythic",
+      "tierName": "신화",
+      "bgHex": "#DC2626",
+      "priceYeopjeon": 1500,
+      "concept": "하늘의 번개 북을 등지고 천벌을 내리는 뇌신 대장군 고양이",
+      "visualGuide": {
+        "furColor": "짙은 흑철색 털에 황금 번개 무늬",
+        "pose": "번개가 휘감긴 천둥 창/방망이를 치켜든 박력 넘치는 포즈",
+        "outfitAndProps": "등 뒤 원형으로 연결된 동양 뇌신 북(태고) 5개, 황금 뿔 투구, 붉은 전장 망토, 몸 주위를 감싸는 강렬한 황금·적색 번개 아크",
+        "expression": "전율할 만큼 강렬하게 번뜩이는 황금 전격 눈빛"
+      }
+    },
+    {
+      "index": 25,
+      "id": "dimension_nyang",
+      "name": "차원이동냥",
+      "tier": "mythic",
+      "tierName": "신화",
+      "bgHex": "#DC2626",
+      "priceYeopjeon": 1500,
+      "concept": "시공간을 찢고 차원 균열 너머에서 등장하는 우주 망토 고양이",
+      "visualGuide": {
+        "furColor": "신비로운 심해 남색 털에 은하수 점무늬",
+        "pose": "빛나는 차원 균열(균열 틈새)에서 한 발을 내딛으며 등장하는 역동적 포즈",
+        "outfitAndProps": "등 뒤 찢어진 보라·적색 차원 균열, 내부에 별자리와 은하수가 흐르는 거대한 우주 망토, 떠다니는 행성 링 소품",
+        "expression": "은하수가 반짝이는 신비로운 초월적 눈빛"
+      }
+    }
+  ]
+}
