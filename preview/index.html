@@ -2372,9 +2372,9 @@
             noiseBurst(0.032, 0.048, 0, 1100);
           }
           else if (n === 'walkStep') {
-            // 가로 걷기 발걸음 (사박!)
-            noiseBurst(0.04, 0.042, 0, 980);
-            tone(220 + Math.random() * 35, 0.045, 'sine', 0.032, 0, 165);
+            // 살금살금 까치발 다다미 발걸음 (사박...)
+            noiseBurst(0.055, 0.048, 0, 860);
+            tone(195 + Math.random() * 30, 0.05, 'sine', 0.036, 0, 145);
           }
           else if (n === 'alert') {
             tone(880, 0.09, 'triangle', 0.07, 0);
@@ -2633,16 +2633,16 @@
     }
 
     function buildWalkFeetSvg(catObj, phase) {
-      // 가로 보행 시 번갈아 앞으로 내딛는 양발 파츠
+      // 살금살금 까치발 보행 시: phase 0 = 앞발 조심스레 높이 들어올림 / phase 1 = 낮게 멀리 내딛음
       const fur = catObj.fur || '#f3a652';
-      const lX = phase === 0 ? 22 : 36;
-      const lY = phase === 0 ? 50 : 52;
-      const rX = phase === 0 ? 39 : 24;
-      const rY = phase === 0 ? 52 : 50;
+      const backX = phase === 0 ? 22 : 15;
+      const backY = phase === 0 ? 52 : 53;
+      const frontX = phase === 0 ? 39 : 46;
+      const frontY = phase === 0 ? 44 : 52;
       return `
         <svg class="hybrid-limb-overlay" viewBox="0 0 60 60">
-          <ellipse cx="${lX}" cy="${lY}" rx="5.6" ry="3.8" fill="${fur}" stroke="#141722" stroke-width="2"/>
-          <ellipse cx="${rX}" cy="${rY}" rx="5.6" ry="3.8" fill="${fur}" stroke="#141722" stroke-width="2"/>
+          <ellipse cx="${backX}" cy="${backY}" rx="5.2" ry="3.6" fill="${fur}" stroke="#141722" stroke-width="2"/>
+          <ellipse cx="${frontX}" cy="${frontY}" rx="5.6" ry="3.8" fill="${fur}" stroke="#141722" stroke-width="2" transform="rotate(${phase === 0 ? -18 : 6} ${frontX} ${frontY})"/>
         </svg>`;
     }
 
@@ -2676,11 +2676,13 @@
       const sheetUrl = _animSheetReady[catObj.id] || (ANIM_SHEET_IDS.has(catObj.id) ? `../assets/images/cats_anim/${catObj.id}_move.png` : '');
       const useSheet = Boolean(sheetUrl);
 
-      // 사다리 오르내리기는 손발로 한 칸씩 천천히 오르내리는 속도(1.55~2.0초), 가로 걷기는 경쾌한 보행 속도
-      const rungSteps = isLadderMove ? Math.max(5, Math.min(9, Math.round(dist / 13))) : Math.max(4, Math.min(7, Math.round(dist / 16)));
+      // 사다리 오르내리기 & 살금살금 까치발 걷기 모두 한 걸음씩 천천히 조심스럽게 이동하는 리듬!
+      const rungSteps = isLadderMove
+        ? Math.max(5, Math.min(9, Math.round(dist / 13)))
+        : (isDash ? 4 : Math.max(4, Math.min(8, Math.round(dist / 15))));
       const moveDuration = isLadderMove
         ? Math.round(1500 + Math.min(600, dist * 3.2))
-        : (isDash ? 780 : (catObj.id === 'timid_nyang' ? 1280 : 1080));
+        : (isDash ? 780 : (catObj.id === 'timid_nyang' ? 1680 : Math.round(1460 + Math.min(520, dist * 2.8))));
 
       let ladderHtml = '';
       let ladderTiltDeg = 0;
@@ -2807,12 +2809,23 @@
             hybridWrapEl.style.transform = `translateY(${bobY.toFixed(1)}px) rotate(${swayDeg.toFixed(1)}deg) scaleY(${(1 - 0.04 * pullEffort).toFixed(3)})`;
           }
         } else {
-          // 가로 걷기: 경쾌한 2박자 보행 + 발걸음 먼지 + 좌우 시선
-          const easedT = isDash ? (1 - Math.pow(1 - rawT, 2.5)) : (rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2);
+          // 가로 살금살금 까치발 걷기: 사다리처럼 한 걸음씩 조심스레 내딛고 잠깐 멈추며 눈치 살피는 계단식 스텝!
+          let easedT, stepIdx, localU;
+          if (isDash) {
+            easedT = 1 - Math.pow(1 - rawT, 2.5);
+            stepIdx = Math.min(rungSteps - 1, Math.floor(rawT * rungSteps));
+            localU = (rawT * rungSteps) - stepIdx;
+          } else {
+            const scaled = rawT * rungSteps;
+            stepIdx = Math.min(rungSteps - 1, Math.floor(scaled));
+            localU = scaled - stepIdx;
+            // 0~0.72 구간에서 까치발로 사뿐히 전진, 0.72~1.0 구간에서 발을 디디고 살짝 멈춰 눈치 살핌!
+            const stepEase = localU < 0.72 ? (1 - Math.pow(1 - localU / 0.72, 2.1)) : 1;
+            easedT = Math.min(1, (stepIdx + stepEase) / rungSteps);
+          }
+
           const cx = x1 + dx * easedT;
           const cy = y1 + dy * easedT;
-          const stepIdx = Math.min(rungSteps - 1, Math.floor(rawT * rungSteps));
-          const localU = (rawT * rungSteps) - stepIdx;
           const phase = stepIdx % 2;
 
           if (climberEl) {
@@ -2831,13 +2844,16 @@
             }
           }
 
-          const hopY = -Math.sin(localU * Math.PI) * (catObj.id === 'foodie_nyang' ? 5.5 : 3.4);
-          const walkTilt = (phase === 0 ? -4 : 4) * Math.sin(localU * Math.PI);
+          // phase 0(까치발 높이 들기): 살짝 위로 들리며 앞으로 숙임 / phase 1(사뿐히 낮게 디딤): 몸을 낮추며 은신!
+          const stepArc = Math.sin(Math.min(1, localU / 0.72) * Math.PI);
+          const sneakY = phase === 0 ? (-2.8 * stepArc - 1.0) : (2.2 - 1.2 * stepArc);
+          const sneakTilt = isDash ? 0 : (phase === 0 ? 5.5 : 10.5);
+          const sneakSquash = phase === 0 ? 1.0 : 0.94;
           if (useSheet && frameEl) {
-            frameEl.style.transform = `translateY(${hopY.toFixed(1)}px) rotate(${walkTilt.toFixed(1)}deg)`;
+            frameEl.style.transform = `translateY(${sneakY.toFixed(1)}px) rotate(${(phase === 0 ? -2.5 : 3.5).toFixed(1)}deg)`;
           } else if (hybridWrapEl) {
             const lean = isDash ? ' skewX(-14deg)' : '';
-            hybridWrapEl.style.transform = `translateY(${hopY.toFixed(1)}px) rotate(${walkTilt.toFixed(1)}deg)${lean}`;
+            hybridWrapEl.style.transform = `translateY(${sneakY.toFixed(1)}px) rotate(${sneakTilt.toFixed(1)}deg) scaleY(${sneakSquash})${lean}`;
           }
         }
 
