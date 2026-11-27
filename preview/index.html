@@ -540,45 +540,50 @@
       position:absolute; bottom:6px; left:50%; transform:translateX(-50%); width:16px; height:16px; border-radius:50%;
       background:radial-gradient(circle at 35% 30%, #fff, #c084fc 45%, #7c3aed 100%); border:1.5px solid #141722; z-index:3; pointer-events:none;
     }
-    .room-cat-wrap { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:4; pointer-events:none; }
-    .room-cat-anim { display:inline-flex; align-items:center; justify-content:center; transform-origin:50% 82%; position:relative; }
-    /* ===== 캐릭터별 방 안 대기(Idle) 모션 ===== */
-    .cat-idle-hero    { animation: idleHero 1.35s ease-in-out infinite; }
-    .cat-idle-swagger { animation: idleSwagger 1.45s ease-in-out infinite; }
-    .cat-idle-agile   { animation: idleAgile 0.95s ease-in-out infinite; }
-    .cat-idle-plump   { animation: idlePlump 1.25s ease-in-out infinite; }
+    .room-cat-wrap { position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; padding-bottom:1px; z-index:4; pointer-events:none; }
+    .room-floor-shadow {
+      position:absolute; bottom:1px; left:50%; transform:translateX(-50%);
+      width:34px; height:6px; border-radius:50%;
+      background:rgba(10, 14, 24, 0.42); z-index:3; pointer-events:none;
+    }
+    .room-cat-anim { display:inline-flex; align-items:flex-end; justify-content:center; transform-origin:50% 100%; position:relative; }
+    /* ===== 캐릭터별 방 안 대기(Idle) 모션 (발은 땅바닥에 밀착 고정, 공중 부양 방지!) ===== */
+    .cat-idle-hero    { animation: idleHero 1.45s ease-in-out infinite; }
+    .cat-idle-swagger { animation: idleSwagger 1.55s ease-in-out infinite; }
+    .cat-idle-agile   { animation: idleAgile 1.05s ease-in-out infinite; }
+    .cat-idle-plump   { animation: idlePlump 1.35s ease-in-out infinite; }
     .cat-idle-timid   { animation: idleTimid 2.4s linear infinite; }
     .cat-idle-timid::after {
       content:'💧'; position:absolute; top:2px; right:1px; font-size:10px;
       animation: timidSweatDrop 2.4s ease-in-out infinite;
     }
     .cat-idle-noble   { animation: idleNoble 1.9s ease-in-out infinite; }
-    .cat-idle-mummy   { animation: idleMummy 1.15s ease-in-out infinite; }
+    .cat-idle-mummy   { animation: idleMummy 1.25s ease-in-out infinite; }
     .cat-idle-sneak   { animation: idleSneak 1.5s ease-in-out infinite; }
-    .cat-idle-bouncy  { animation: idleBouncy 0.78s ease-in-out infinite; }
+    .cat-idle-bouncy  { animation: idleBouncy 1.05s ease-in-out infinite; }
     .cat-idle-float   { animation: idleFloat 1.8s ease-in-out infinite; }
-    @keyframes idleHero    { 0%,100%{transform:translateY(0) scaleY(1);} 50%{transform:translateY(-2.5px) scaleY(1.03);} }
-    @keyframes idleSwagger { 0%,100%{transform:rotate(-3.5deg) translateY(0);} 50%{transform:rotate(3.5deg) translateY(-2px);} }
-    @keyframes idleAgile   { 0%,100%{transform:translateY(1px) scaleX(1.03) scaleY(0.96) skewX(-2deg);} 50%{transform:translateY(-1.5px) scaleX(0.98) scaleY(1.02) skewX(2deg);} }
-    @keyframes idlePlump   { 0%,100%{transform:rotate(-4deg) scaleX(1.04) scaleY(0.95);} 50%{transform:rotate(4deg) translateY(-2px) scaleX(0.97) scaleY(1.03);} }
+    @keyframes idleHero    { 0%,100%{transform:scaleX(1) scaleY(1);} 50%{transform:scaleX(0.985) scaleY(1.032);} }
+    @keyframes idleSwagger { 0%,100%{transform:rotate(-2.2deg) scaleY(1);} 50%{transform:rotate(2.2deg) scaleY(1.02);} }
+    @keyframes idleAgile   { 0%,100%{transform:scaleX(1.025) scaleY(0.975) skewX(-1.5deg);} 50%{transform:scaleX(0.985) scaleY(1.02) skewX(1.5deg);} }
+    @keyframes idlePlump   { 0%,100%{transform:rotate(-2.5deg) scaleX(1.03) scaleY(0.97);} 50%{transform:rotate(2.5deg) scaleX(0.98) scaleY(1.025);} }
     @keyframes idleTimid   {
-      /* 오들오들 떨다가 -> 잠시 딱 멈추고 -> 다시 오들오들! */
-      0%   { transform:translate(-1.6px, 2.2px) scaleX(0.95) scaleY(0.91); }
-      4%   { transform:translate(1.6px, 2.6px) scaleX(0.98) scaleY(0.89); }
-      8%   { transform:translate(-1.5px, 2.0px) scaleX(0.95) scaleY(0.92); }
-      12%  { transform:translate(1.5px, 2.5px) scaleX(0.97) scaleY(0.90); }
-      16%  { transform:translate(-1.4px, 2.1px) scaleX(0.95) scaleY(0.92); }
-      20%  { transform:translate(1.4px, 2.5px) scaleX(0.97) scaleY(0.90); }
-      24%  { transform:translate(-1.1px, 2.2px) scaleX(0.96) scaleY(0.91); }
-      28%, 68% { transform:translate(0px, 2.2px) scaleX(0.96) scaleY(0.91); }
-      72%  { transform:translate(-1.6px, 2.2px) scaleX(0.95) scaleY(0.91); }
-      76%  { transform:translate(1.6px, 2.6px) scaleX(0.98) scaleY(0.89); }
-      80%  { transform:translate(-1.5px, 2.0px) scaleX(0.95) scaleY(0.92); }
-      84%  { transform:translate(1.5px, 2.5px) scaleX(0.97) scaleY(0.90); }
-      88%  { transform:translate(-1.4px, 2.1px) scaleX(0.95) scaleY(0.92); }
-      92%  { transform:translate(1.4px, 2.5px) scaleX(0.97) scaleY(0.90); }
-      96%  { transform:translate(-1.0px, 2.2px) scaleX(0.96) scaleY(0.91); }
-      100% { transform:translate(-1.6px, 2.2px) scaleX(0.95) scaleY(0.91); }
+      /* 발은 바닥에 붙인 채 오들오들 떨다가 -> 잠시 딱 멈추고 -> 다시 오들오들! */
+      0%   { transform:translateX(-1.4px) scaleX(0.96) scaleY(0.93); }
+      4%   { transform:translateX(1.4px) scaleX(0.98) scaleY(0.91); }
+      8%   { transform:translateX(-1.3px) scaleX(0.96) scaleY(0.93); }
+      12%  { transform:translateX(1.3px) scaleX(0.98) scaleY(0.91); }
+      16%  { transform:translateX(-1.2px) scaleX(0.96) scaleY(0.93); }
+      20%  { transform:translateX(1.2px) scaleX(0.98) scaleY(0.91); }
+      24%  { transform:translateX(-0.9px) scaleX(0.97) scaleY(0.92); }
+      28%, 68% { transform:translateX(0px) scaleX(0.97) scaleY(0.92); }
+      72%  { transform:translateX(-1.4px) scaleX(0.96) scaleY(0.93); }
+      76%  { transform:translateX(1.4px) scaleX(0.98) scaleY(0.91); }
+      80%  { transform:translateX(-1.3px) scaleX(0.96) scaleY(0.93); }
+      84%  { transform:translateX(1.3px) scaleX(0.98) scaleY(0.91); }
+      88%  { transform:translateX(-1.2px) scaleX(0.96) scaleY(0.93); }
+      92%  { transform:translateX(1.2px) scaleX(0.98) scaleY(0.91); }
+      96%  { transform:translateX(-0.9px) scaleX(0.97) scaleY(0.92); }
+      100% { transform:translateX(-1.4px) scaleX(0.96) scaleY(0.93); }
     }
     @keyframes timidSweatDrop {
       0%, 26%  { transform:translateY(-2px) scale(0.85); opacity:0.95; }
@@ -588,11 +593,11 @@
       95%      { transform:translateY(9px) scale(0.5); opacity:0; }
       100%     { transform:translateY(-2px) scale(0.5); opacity:0; }
     }
-    @keyframes idleNoble   { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-1.8px) scale(1.025);} }
-    @keyframes idleMummy   { 0%,100%{transform:rotate(-6deg) translateY(0);} 50%{transform:rotate(5deg) translateY(-1.5px);} }
-    @keyframes idleSneak   { 0%,100%{transform:translateY(1.5px) scaleY(0.94) rotate(-2deg);} 50%{transform:translateY(-1px) scaleY(1) rotate(3deg);} }
-    @keyframes idleBouncy  { 0%,100%{transform:translateY(1px) scaleY(0.93);} 45%{transform:translateY(-5px) scaleY(1.05);} }
-    @keyframes idleFloat   { 0%,100%{transform:translateY(-1px);} 50%{transform:translateY(-6px);} }
+    @keyframes idleNoble   { 0%,100%{transform:scale(1);} 50%{transform:scaleX(0.99) scaleY(1.025);} }
+    @keyframes idleMummy   { 0%,100%{transform:rotate(-4deg);} 50%{transform:rotate(4deg);} }
+    @keyframes idleSneak   { 0%,100%{transform:scaleY(0.98) rotate(-1.5deg);} 50%{transform:scaleY(1.02) rotate(1.5deg);} }
+    @keyframes idleBouncy  { 0%,100%{transform:scaleX(1.03) scaleY(0.96);} 50%{transform:scaleX(0.97) scaleY(1.04);} }
+    @keyframes idleFloat   { 0%,100%{transform:translateY(-1px);} 50%{transform:translateY(-5px);} }
 
     /* 공격 시전 시 방 안 캐릭터 반동/각성 모션 (원작 페이스 반영) */
     .room-cat-anim.casting-throw { animation: castThrow 0.72s cubic-bezier(0.2, 1.2, 0.3, 1) forwards !important; }
@@ -2148,15 +2153,28 @@
       return `<svg width="${size}" height="${size}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${defs}${backLayer}${tailLayer}${capeLayer}${legsLayer}${bodyLayer}${headLayer}${faceLayer}${headgear}${propLayer}</svg>`;
     }
     const _catImgCache = {};
-    function survivorCatSvg(catObj, size = 156, headshot = false) {
+    const BATTLE_IDLE_OVERRIDES = {
+      ninja_nyang: '../assets/images/cats_anim/ninja_nyang_idle.png',
+    };
+    const NINJA_RIG_ASSETS = {
+      idle: '../assets/images/cats_anim/ninja_nyang_idle.png',
+      torso: '../assets/images/cats_anim/ninja_nyang_torso.png',
+      arm: '../assets/images/cats_anim/ninja_nyang_arm.png',
+    };
+    Object.values(NINJA_RIG_ASSETS).forEach((u) => { const im = new Image(); im.src = u; });
+
+    function survivorCatSvg(catObj, size = 156, headshot = false, isBattleRoom = false) {
       const c = typeof catObj === 'string' ? getCat(catObj) : catObj;
       const svg = nyangKnightSvg(c, size, headshot);
-      const src = `../assets/images/cats/${c.id}.png`;
-      if (_catImgCache[c.id] === false) return svg;
+      const useBattleIdle = Boolean(isBattleRoom && !headshot && BATTLE_IDLE_OVERRIDES[c.id]);
+      const src = useBattleIdle ? BATTLE_IDLE_OVERRIDES[c.id] : `../assets/images/cats/${c.id}.png`;
+      const cacheKey = useBattleIdle ? `${c.id}__battle` : c.id;
+      if (_catImgCache[cacheKey] === false) return svg;
+      const alreadyLoaded = _catImgCache[cacheKey] === true;
       const imgStyle = headshot
-        ? `position:absolute;inset:0;width:${size}px;height:${size}px;object-fit:cover;object-position:50% 14%;display:block;pointer-events:none;opacity:0;transition:opacity 0.12s ease;`
-        : `position:absolute;inset:0;width:${size}px;height:${size}px;object-fit:contain;display:block;pointer-events:none;opacity:0;transition:opacity 0.12s ease;`;
-      return `<span class="cat-art-box" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;overflow:hidden;vertical-align:middle;"><img src="${src}" alt="${c.name}" style="${imgStyle}" onload="_catImgCache['${c.id}']=true;this.style.opacity='1';if(this.nextElementSibling)this.nextElementSibling.style.visibility='hidden';" onerror="_catImgCache['${c.id}']=false;this.remove();" /><span class="cat-svg-fb" style="display:inline-flex;width:${size}px;height:${size}px;">${svg}</span></span>`;
+        ? `position:absolute;inset:0;width:${size}px;height:${size}px;object-fit:cover;object-position:50% 14%;display:block;pointer-events:none;opacity:${alreadyLoaded ? 1 : 0};transition:opacity 0.12s ease;`
+        : `position:absolute;inset:0;width:${size}px;height:${size}px;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none;opacity:${alreadyLoaded ? 1 : 0};transition:opacity 0.12s ease;`;
+      return `<span class="cat-art-box" style="position:relative;display:inline-flex;align-items:flex-end;justify-content:center;width:${size}px;height:${size}px;overflow:hidden;vertical-align:bottom;"><img src="${src}" alt="${c.name}" style="${imgStyle}" onload="_catImgCache['${cacheKey}']=true;this.style.opacity='1';if(this.nextElementSibling)this.nextElementSibling.style.visibility='hidden';" onerror="_catImgCache['${cacheKey}']=false;this.remove();" /><span class="cat-svg-fb" style="display:inline-flex;width:${size}px;height:${size}px;${alreadyLoaded ? 'visibility:hidden;' : ''}">${svg}</span></span>`;
     }
 
     /* ======================== 상태 & 프로필 ======================== */
@@ -2633,21 +2651,19 @@
     }
 
     function buildWalkFeetSvg(catObj, phase) {
-      // 살금살금 까치발 보행 시: phase 0 = 앞발 조심스레 높이 들어올림 / phase 1 = 낮게 멀리 내딛음
+      // 상체는 똑바로 세운 채 발만 번갈아 까치발로 살금살금 내딛는 파츠
       const fur = catObj.fur || '#f3a652';
-      const backX = phase === 0 ? 22 : 15;
-      const backY = phase === 0 ? 52 : 53;
-      const frontX = phase === 0 ? 39 : 46;
-      const frontY = phase === 0 ? 44 : 52;
+      const lY = phase === 0 ? 48 : 54;
+      const rY = phase === 0 ? 54 : 48;
       return `
         <svg class="hybrid-limb-overlay" viewBox="0 0 60 60">
-          <ellipse cx="${backX}" cy="${backY}" rx="5.2" ry="3.6" fill="${fur}" stroke="#141722" stroke-width="2"/>
-          <ellipse cx="${frontX}" cy="${frontY}" rx="5.6" ry="3.8" fill="${fur}" stroke="#141722" stroke-width="2" transform="rotate(${phase === 0 ? -18 : 6} ${frontX} ${frontY})"/>
+          <ellipse cx="22" cy="${lY}" rx="5.2" ry="3.6" fill="${fur}" stroke="#141722" stroke-width="2" transform="rotate(${phase === 0 ? -12 : 0} 22 ${lY})"/>
+          <ellipse cx="38" cy="${rY}" rx="5.2" ry="3.6" fill="${fur}" stroke="#141722" stroke-width="2" transform="rotate(${phase === 1 ? 12 : 0} 38 ${rY})"/>
         </svg>`;
     }
 
     // 이동 모션:
-    // - 가로 이동: 걷는 보행 모션 (스프라이트 시트 보유 시 2컷 보행, 미보유 시 발 파츠 + 2박자 걷기 바운스 + 먼지)
+    // - 가로 이동: 상체는 똑바로 세우고 발만 번갈아 까치발로 '살금... 살금...' 걷는 모션 (엎드리지 않음!)
     // - 위/아래/대각선 이동: 사다리를 손과 발로 한 칸씩 천천히 올라가고 내려가는 스텝 모션!
     function playStealthMove(fromPos, toPos, catObj, onComplete) {
       const sceneEl = document.querySelector('.scene');
@@ -2659,13 +2675,14 @@
       const sr = sceneEl.getBoundingClientRect();
       const fr = fromEl.getBoundingClientRect();
       const tr = toEl.getBoundingClientRect();
+      const isLadderMove = (fromPos.r !== toPos.r);
+      // 가로 이동은 방 바닥(.room-cat-wrap bottom:1px)에 발이 정확히 붙도록 수직 정렬!
       const x1 = fr.left - sr.left + fr.width / 2;
-      const y1 = fr.top - sr.top + fr.height / 2;
+      const y1 = isLadderMove ? (fr.top - sr.top + fr.height / 2) : (fr.bottom - sr.top - 27);
       const x2 = tr.left - sr.left + tr.width / 2;
-      const y2 = tr.top - sr.top + tr.height / 2;
+      const y2 = isLadderMove ? (tr.top - sr.top + tr.height / 2) : (tr.bottom - sr.top - 27);
       const dx = x2 - x1, dy = y2 - y1;
       const dist = Math.hypot(dx, dy);
-      const isLadderMove = (fromPos.r !== toPos.r);
       const isGoingUp = (dy < 0);
       const bothBroken = state.broken.has(keyOf(fromPos.r, fromPos.c)) && state.broken.has(keyOf(toPos.r, toPos.c));
       const veiledClass = bothBroken ? '' : 'veiled';
@@ -2679,16 +2696,15 @@
       // 사다리 오르내리기 & 살금살금 까치발 걷기 모두 한 걸음씩 천천히 조심스럽게 이동하는 리듬!
       const rungSteps = isLadderMove
         ? Math.max(5, Math.min(9, Math.round(dist / 13)))
-        : (isDash ? 4 : Math.max(4, Math.min(8, Math.round(dist / 15))));
+        : (isDash ? 4 : Math.max(5, Math.min(9, Math.round(dist / 14))));
       const moveDuration = isLadderMove
         ? Math.round(1500 + Math.min(600, dist * 3.2))
-        : (isDash ? 780 : (catObj.id === 'timid_nyang' ? 1680 : Math.round(1460 + Math.min(520, dist * 2.8))));
+        : (isDash ? 780 : (catObj.id === 'timid_nyang' ? 1680 : Math.round(1480 + Math.min(520, dist * 2.8))));
 
       let ladderHtml = '';
       let ladderTiltDeg = 0;
       if (isLadderMove) {
         const angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-        // 대각선 사다리일 때 캐릭터가 사다리 기울기에 자연스럽게 맞춰지도록 각도 계산
         const rawSlope = Math.atan2(dx, Math.abs(dy)) * (180 / Math.PI);
         ladderTiltDeg = Math.max(-22, Math.min(22, (isGoingUp ? rawSlope : -rawSlope) * 0.42));
 
@@ -2708,7 +2724,8 @@
           </svg>`;
       }
 
-      const flipX = (!isLadderMove && dx < 0) ? -1 : 1;
+      // 정면 상체고정 시트(닌자냥)는 방향 전환 시 몸이 확 뒤집히지 않고 정면 자세에서 발만 살금살금 이동!
+      const flipX = (!isLadderMove && !useSheet && dx < 0) ? -1 : 1;
 
       movingAnim = true;
       if (isDash) Sound.play('dashMove');
@@ -2720,7 +2737,7 @@
       const initialInner = useSheet
         ? `<div class="anim-sheet-frame" id="animFrameEl" style="background-image:url('${sheetUrl}');background-position:0% ${isLadderMove ? '100%' : '0%'};"></div>`
         : `<div class="hybrid-mover-wrap" id="hybridMoverEl">
-             <div class="hybrid-body-wrap">${survivorCatSvg(catObj, 44, false)}</div>
+             <div class="hybrid-body-wrap">${survivorCatSvg(catObj, 48, false, true)}</div>
              <div id="hybridLimbsHost">${isLadderMove ? buildClimbLimbsSvg(catObj, 0) : buildWalkFeetSvg(catObj, 0)}</div>
            </div>`;
 
@@ -2742,7 +2759,7 @@
             g.className = 'dash-ghost';
             g.style.left = `${x1 + dx * t}px`;
             g.style.top = `${y1 + dy * t}px`;
-            g.innerHTML = `<div style="width:100%;height:100%;transform:scaleX(${flipX});">${survivorCatSvg(catObj, 46, false)}</div>`;
+            g.innerHTML = `<div style="width:100%;height:100%;transform:scaleX(${flipX});">${survivorCatSvg(catObj, 48, false, true)}</div>`;
             stage.appendChild(g);
           }, idx * 120 + 60);
         });
@@ -2760,8 +2777,8 @@
         if (!stage.isConnected) return;
         const d = document.createElement('div');
         d.className = 'walk-dust-puff';
-        d.style.left = `${px - flipX * 8}px`;
-        d.style.top = `${py + 18}px`;
+        d.style.left = `${px - (dx >= 0 ? 7 : -7)}px`;
+        d.style.top = `${py + 22}px`;
         stage.appendChild(d);
         setTimeout(() => d.remove(), 440);
       }
@@ -2775,7 +2792,6 @@
           const scaled = rawT * rungSteps;
           const stepIdx = Math.min(rungSteps - 1, Math.floor(scaled));
           const localU = scaled - stepIdx;
-          // 0~0.76 구간에서 끌어올리고, 0.76~1.0 구간에서 가로대 잡으며 살짝 정지
           const stepEase = localU < 0.76 ? (1 - Math.pow(1 - localU / 0.76, 2.2)) : 1;
           const easedT = Math.min(1, (stepIdx + stepEase) / rungSteps);
 
@@ -2788,7 +2804,6 @@
             climberEl.style.top = `${cy}px`;
           }
 
-          // 한 칸 오르내릴 때마다 손발 교차 + 나무 사다리 발판음
           if (stepIdx !== lastStepIdx) {
             lastStepIdx = stepIdx;
             Sound.play(isGoingUp ? 'ladderStepUp' : 'ladderStepDown');
@@ -2799,7 +2814,6 @@
             }
           }
 
-          // 손발 교차에 맞춘 몸통 미세 체중 이동 (오른손 잡을 때 살짝 우측, 왼손 잡을 때 좌측)
           const pullEffort = Math.sin(Math.min(1, localU / 0.76) * Math.PI);
           const swayDeg = (phase === 0 ? -4.5 : 4.5) * (0.4 + 0.6 * pullEffort);
           const bobY = (isGoingUp ? -2.2 : 1.8) * pullEffort;
@@ -2809,7 +2823,7 @@
             hybridWrapEl.style.transform = `translateY(${bobY.toFixed(1)}px) rotate(${swayDeg.toFixed(1)}deg) scaleY(${(1 - 0.04 * pullEffort).toFixed(3)})`;
           }
         } else {
-          // 가로 살금살금 까치발 걷기: 사다리처럼 한 걸음씩 조심스레 내딛고 잠깐 멈추며 눈치 살피는 계단식 스텝!
+          // 가로 살금살금 걷기: 상체는 똑바로 유지(절대 엎드리지 않음!)하고 발만 까치발로 한 걸음씩 조심스럽게 이동!
           let easedT, stepIdx, localU;
           if (isDash) {
             easedT = 1 - Math.pow(1 - rawT, 2.5);
@@ -2819,7 +2833,6 @@
             const scaled = rawT * rungSteps;
             stepIdx = Math.min(rungSteps - 1, Math.floor(scaled));
             localU = scaled - stepIdx;
-            // 0~0.72 구간에서 까치발로 사뿐히 전진, 0.72~1.0 구간에서 발을 디디고 살짝 멈춰 눈치 살핌!
             const stepEase = localU < 0.72 ? (1 - Math.pow(1 - localU / 0.72, 2.1)) : 1;
             easedT = Math.min(1, (stepIdx + stepEase) / rungSteps);
           }
@@ -2844,16 +2857,12 @@
             }
           }
 
-          // phase 0(까치발 높이 들기): 살짝 위로 들리며 앞으로 숙임 / phase 1(사뿐히 낮게 디딤): 몸을 낮추며 은신!
-          const stepArc = Math.sin(Math.min(1, localU / 0.72) * Math.PI);
-          const sneakY = phase === 0 ? (-2.8 * stepArc - 1.0) : (2.2 - 1.2 * stepArc);
-          const sneakTilt = isDash ? 0 : (phase === 0 ? 5.5 : 10.5);
-          const sneakSquash = phase === 0 ? 1.0 : 0.94;
+          // 상체는 똑바로 고정(translateY=0, 엎드림 없음) — 발만 번갈아 디딜 때 아주 미세한 좌우 균형만!
           if (useSheet && frameEl) {
-            frameEl.style.transform = `translateY(${sneakY.toFixed(1)}px) rotate(${(phase === 0 ? -2.5 : 3.5).toFixed(1)}deg)`;
+            frameEl.style.transform = 'none';
           } else if (hybridWrapEl) {
-            const lean = isDash ? ' skewX(-14deg)' : '';
-            hybridWrapEl.style.transform = `translateY(${sneakY.toFixed(1)}px) rotate(${sneakTilt.toFixed(1)}deg) scaleY(${sneakSquash})${lean}`;
+            const lean = isDash ? 'skewX(-12deg)' : 'none';
+            hybridWrapEl.style.transform = lean;
           }
         }
 
@@ -3167,8 +3176,10 @@
       stage.className = 'atk-stage';
       sceneEl.appendChild(stage);
 
-      // 시전자 방 반동/각성/제자리 발차기 모션 (플레이어 시점일 때만 노출 -> AI 위치 절대 비공개!)
-      if (revealAttacker) {
+      // 닌자냥 전용: 대기 자세에서 화면 전환·깜빡임 없이 그대로 팔을 들어 수리검을 쥐고 자연스럽게 투척하는 연속 액터!
+      const useSeamlessNinjaThrow = Boolean(revealAttacker && attacker.cat.id === 'ninja_nyang' && motion.atk === 'shuriken');
+
+      if (revealAttacker && !useSeamlessNinjaThrow) {
         const castCls = motion.atk === 'timidAwaken'
           ? 'casting-timid-awaken'
           : (motion.atk === 'kick'
@@ -3180,6 +3191,102 @@
         setTimeout(() => { activeCast = null; }, 1150);
       }
 
+      // 닌자냥 연속 수리검 투척: 0~280ms 수리검 꺼내 팔 들어올림 -> 280~420ms 팔 앞으로 휘둘러 360ms 시점 손끝에서 수리검 발사 -> 420~820ms 빈손 대기 복귀
+      let releasePt = fromPt;
+      let releaseDelayMs = 0;
+      if (useSeamlessNinjaThrow) {
+        const roomEl = document.querySelector(`#board .room[data-r="${attacker.pos.r}"][data-c="${attacker.pos.c}"]`);
+        if (roomEl) {
+          const sr = sceneEl.getBoundingClientRect();
+          const rr = roomEl.getBoundingClientRect();
+          const actorSize = 52;
+          const actorLeft = rr.left - sr.left + rr.width / 2 - actorSize / 2;
+          const actorTop = rr.bottom - sr.top - 1 - actorSize;
+
+          // 정적 방 캐릭터만 정확히 같은 프레임에 숨겨 깜빡임·화면 전환감 ZERO!
+          activeCast = { pos: { ...attacker.pos }, cls: '', hideStatic: true };
+          const staticWrap = roomEl.querySelector('.room-cat-wrap');
+          if (staticWrap) staticWrap.style.visibility = 'hidden';
+
+          const actor = document.createElement('div');
+          actor.style.cssText = `position:absolute;left:${actorLeft}px;top:${actorTop}px;width:${actorSize}px;height:${actorSize}px;transform-origin:50% 100%;z-index:27;pointer-events:none;`;
+          const shX = (330 / 512) * actorSize;
+          const shY = ((278 + 33) / 512) * actorSize;
+          const armW = (180 / 512) * actorSize;
+          const pivOff = (44 / 512) * actorSize;
+
+          actor.innerHTML = `
+            <div id="ninjaArmPivot" style="position:absolute;left:${shX}px;top:${shY}px;width:0;height:0;transform-origin:0 0;">
+              <img src="${NINJA_RIG_ASSETS.arm}" style="position:absolute;left:${-pivOff}px;top:${-pivOff}px;width:${armW}px;height:${armW}px;display:block;pointer-events:none;" />
+              <div id="ninjaHeldShuriken" style="position:absolute;left:${armW * 0.44}px;top:${armW * 0.25}px;width:16px;height:16px;margin-left:-8px;margin-top:-8px;opacity:0;transform:scale(0.25);">${ATK_SVG.shuriken('#f8fafc')}</div>
+            </div>
+            <img src="${NINJA_RIG_ASSETS.torso}" style="position:absolute;inset:0;width:${actorSize}px;height:${actorSize}px;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.42));" />`;
+          stage.appendChild(actor);
+
+          const armPivotEl = actor.querySelector('#ninjaArmPivot');
+          const heldShEl = actor.querySelector('#ninjaHeldShuriken');
+          const throwTotalMs = 820;
+          const releaseAtMs = 355;
+          releaseDelayMs = releaseAtMs;
+          releasePt = { x: actorLeft + shX + 10, y: actorTop + shY - 6 };
+
+          const t0 = performance.now();
+          function tickThrow(now) {
+            if (!actor.isConnected) return;
+            const elapsed = now - t0;
+            let armDeg = 0, bodyDeg = 0, shOpacity = 0, shScale = 0.25, shSpin = 0;
+
+            if (elapsed < 270) {
+              // 1단계: 빈손 대기(0도) -> 팔을 위로 자연스럽게 들어올리며 수리검 꺼내 쥠 (-78도)
+              const u = elapsed / 270;
+              const e = 1 - Math.pow(1 - u, 2.4);
+              armDeg = -78 * e;
+              bodyDeg = -7.5 * e;
+              shOpacity = Math.min(1, u * 1.8);
+              shScale = 0.3 + 0.85 * e;
+              shSpin = u * 150;
+            } else if (elapsed < 420) {
+              // 2단계: 팔을 앞으로 힘차게 휘둘러 투척 (-78도 -> +48도)
+              const u = (elapsed - 270) / 150;
+              const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+              armDeg = -78 + 126 * e;
+              bodyDeg = -7.5 + 16.5 * e;
+              if (elapsed < releaseAtMs) {
+                shOpacity = 1;
+                shScale = 1.15;
+                shSpin = 150 + u * 260;
+              } else {
+                shOpacity = 0;
+              }
+            } else {
+              // 3단계: 빈 팔이 원래 정면 대기 자세(+48도 -> 0도)로 부드럽게 복귀
+              const u = Math.min(1, (elapsed - 420) / (throwTotalMs - 420));
+              const e = 1 - Math.pow(1 - u, 2.2);
+              armDeg = 48 * (1 - e);
+              bodyDeg = 9 * (1 - e);
+              shOpacity = 0;
+            }
+
+            actor.style.transform = `rotate(${bodyDeg.toFixed(1)}deg)`;
+            if (armPivotEl) armPivotEl.style.transform = `rotate(${armDeg.toFixed(1)}deg)`;
+            if (heldShEl) {
+              heldShEl.style.opacity = String(shOpacity.toFixed(2));
+              heldShEl.style.transform = `scale(${shScale.toFixed(2)}) rotate(${shSpin.toFixed(0)}deg)`;
+            }
+
+            if (elapsed < throwTotalMs) {
+              requestAnimationFrame(tickThrow);
+            } else {
+              actor.remove();
+              activeCast = null;
+              const curRoomWrap = document.querySelector(`#board .room[data-r="${attacker.pos.r}"][data-c="${attacker.pos.c}"] .room-cat-wrap`);
+              if (curRoomWrap) curRoomWrap.style.visibility = '';
+            }
+          }
+          requestAnimationFrame(tickThrow);
+        }
+      }
+
       // 원작 한게임 영상(00:06~00:07, 00:31~00:34) 페이스에 맞춘 묵직하고 선명한 공격 속도!
       let impactDelay = 660;
       let stageLife = 1750;
@@ -3188,16 +3295,20 @@
         const toPt = getRoomCenter(cell);
         if (!toPt) { onDoorBreak(cell); return; }
         // AI 공격 시 위치 노출 방지를 위해 타겟 바깥쪽 대각선에서 투사체 출발!
-        const sx = fromPt ? fromPt.x : (toPt.x > 180 ? toPt.x - 125 : toPt.x + 125);
-        const sy = fromPt ? fromPt.y : Math.max(24, toPt.y - 88);
+        const sx = releasePt ? releasePt.x : (toPt.x > 180 ? toPt.x - 125 : toPt.x + 125);
+        const sy = releasePt ? releasePt.y : Math.max(24, toPt.y - 88);
         const tx = toPt.x, ty = toPt.y;
 
         if (motion.atk === 'shuriken') {
-          // 닌자냥: 회전 수리검 투척 -> 문 파괴!
-          impactDelay = 640;
-          stageLife = 1650;
-          Sound.play('shuriken');
-          flyProjectile(stage, sx, sy, tx, ty, ATK_SVG.shuriken('#f1f5f9'), 620, true);
+          // 닌자냥: 팔을 들어 수리검을 쥔 뒤, 손끝에서 수리검이 자연스럽게 발사 -> 문 파괴!
+          const flyMs = 540;
+          impactDelay = releaseDelayMs + flyMs;
+          stageLife = impactDelay + 980;
+          setTimeout(() => {
+            if (!stage.isConnected) return;
+            Sound.play('shuriken');
+            flyProjectile(stage, sx, sy, tx, ty, ATK_SVG.shuriken('#f1f5f9'), flyMs, true);
+          }, releaseDelayMs);
           setTimeout(() => {
             spawnImpactFlash(stage, tx, ty, '#38bdf8');
             const slash = document.createElement('div');
@@ -3207,7 +3318,7 @@
             stage.appendChild(slash);
             Sound.play('doorBreak');
             onDoorBreak(cell);
-          }, 640);
+          }, impactDelay);
 
         } else if (motion.atk === 'kick') {
           // 골목냥: 자기 방 제자리에서 발차기 모션 -> 타겟 문에는 발모양(발바닥 자국)만 쾅! 찍히면서 문 파손!
@@ -3849,13 +3960,15 @@
           let outerHud = '';
           if (showMeChar) {
             const idleCls = getCatMotion(meP.cat.id).idle;
-            const castCls = (activeCast && samePos(activeCast.pos, p)) ? (' ' + activeCast.cls) : '';
-            innerChar = `<div class="room-cat-wrap"><div class="room-cat-anim ${idleCls}${castCls}">${survivorCatSvg(meP.cat, 52, false)}</div></div>`;
+            const hideForCast = Boolean(activeCast && activeCast.hideStatic && samePos(activeCast.pos, p));
+            const castCls = (activeCast && !activeCast.hideStatic && samePos(activeCast.pos, p)) ? (' ' + activeCast.cls) : '';
+            innerChar = `<div class="room-floor-shadow"></div><div class="room-cat-wrap" style="${hideForCast ? 'visibility:hidden;' : ''}"><div class="room-cat-anim ${idleCls}${castCls}">${survivorCatSvg(meP.cat, 52, false, true)}</div></div>`;
             outerHud = `<div class="foot-hp-bar"><div class="foot-hp-fill" style="width:${meP.energy}%;"></div></div>${(state.curIdx===vIdx && state.headBubble)?`<div class="head-bubble">${state.headBubble}</div>`:''}`;
           } else if (isEn) {
             const idleCls = getCatMotion(enP.cat.id).idle;
-            const castCls = (activeCast && samePos(activeCast.pos, p)) ? (' ' + activeCast.cls) : '';
-            innerChar = `<div class="room-cat-wrap"><div class="room-cat-anim ${idleCls}${castCls}">${survivorCatSvg(enP.cat, 52, false)}</div></div>`;
+            const hideForCast = Boolean(activeCast && activeCast.hideStatic && samePos(activeCast.pos, p));
+            const castCls = (activeCast && !activeCast.hideStatic && samePos(activeCast.pos, p)) ? (' ' + activeCast.cls) : '';
+            innerChar = `<div class="room-floor-shadow"></div><div class="room-cat-wrap" style="${hideForCast ? 'visibility:hidden;' : ''}"><div class="room-cat-anim ${idleCls}${castCls}">${survivorCatSvg(enP.cat, 52, false, true)}</div></div>`;
             outerHud = `<div class="foot-hp-bar"><div class="foot-hp-fill" style="width:${enP.energy}%;"></div></div>`;
           }
           let fxHtml = '';
