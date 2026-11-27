@@ -626,7 +626,7 @@
       100% { transform:scale(1); filter:none; }
     }
 
-    /* 건물 안쪽 은신 이동(사다리·살금살금 걷기) 전용 오버레이 & 애니메이션 */
+    /* 건물 안쪽 은신 이동(사다리·손발 오르내리기·걷기) 전용 오버레이 & 애니메이션 */
     .ladder-stage {
       position: absolute;
       inset: 0;
@@ -634,37 +634,87 @@
       z-index: 22;
       overflow: hidden;
     }
-    /* 창호지 문 뒤(건물 내부)에 숨어 이동하는 반투명 은신 실루엣 효과 */
+    /* 사다리 나무 레일·가로대 시인성 강화 (손과 발이 가로대를 잡는 연출이 뚜렷하게 보이도록) */
     .stealth-interior-ladder {
-      opacity: 0.44;
-      filter: blur(0.35px) sepia(0.28) brightness(0.86);
-      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.95) 14%, rgba(0,0,0,0.95) 86%, transparent 100%);
-      mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.95) 14%, rgba(0,0,0,0.95) 86%, transparent 100%);
+      opacity: 0.9;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
     }
     .stealth-mover {
       position: absolute;
-      width: 48px;
-      height: 48px;
-      margin-left: -24px;
-      margin-top: -24px;
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
+      margin-top: -26px;
       z-index: 24;
-      transition: left 0.74s ease-in-out, top 0.74s ease-in-out;
+      will-change: left, top, transform;
     }
-    /* 문이 안 부서진 구간을 지날 때는 창호지 뒤에 숨은 듯한 은신 베일 적용 */
+    /* 문이 안 부서진 구간을 지날 때도 이동 모션이 잘 보이도록 은은한 은신 베일 */
     .stealth-mover.veiled {
-      opacity: 0.56;
-      filter: brightness(0.92) contrast(0.92);
+      opacity: 0.86;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
     }
     .stealth-mover.veiled::after {
       content: '';
       position: absolute;
-      inset: 2px;
+      inset: 3px;
       border-radius: 6px;
       background-image:
-        repeating-linear-gradient(0deg, transparent 0 9px, rgba(96, 58, 24, 0.35) 9px 10.5px),
-        repeating-linear-gradient(90deg, transparent 0 10px, rgba(96, 58, 24, 0.35) 10px 11.5px),
-        linear-gradient(180deg, rgba(248, 242, 231, 0.34), rgba(228, 212, 190, 0.34));
+        repeating-linear-gradient(0deg, transparent 0 10px, rgba(96, 58, 24, 0.16) 10px 11px),
+        repeating-linear-gradient(90deg, transparent 0 11px, rgba(96, 58, 24, 0.16) 11px 12px);
       pointer-events: none;
+    }
+    /* 방법 1: 2x2 스프라이트 시트(상단: 걷기 2컷, 하단: 사다리 오르내리기 2컷) 렌더러 */
+    .anim-sheet-frame {
+      width: 100%;
+      height: 100%;
+      background-size: 200% 200%;
+      background-repeat: no-repeat;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+      will-change: background-position, transform;
+    }
+    /* 방법 2: 25종 공용 코드 기반 손발 사다리/걷기 파츠 오버레이 */
+    .hybrid-mover-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.11s ease-out;
+    }
+    .hybrid-limb-overlay {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+    .hybrid-body-wrap {
+      position: relative;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .walk-dust-puff {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      margin-top: -6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(248, 250, 252, 0.85) 0%, rgba(203, 213, 225, 0.45) 55%, rgba(203, 213, 225, 0) 100%);
+      pointer-events: none;
+      z-index: 23;
+      animation: walkDustFade 0.42s ease-out forwards;
+    }
+    @keyframes walkDustFade {
+      0%   { transform: scale(0.45) translateY(0); opacity: 0.9; }
+      100% { transform: scale(1.45) translateY(-6px); opacity: 0; }
     }
     .mover-inner-climb {
       width: 100%;
@@ -2311,6 +2361,21 @@
               noiseBurst(0.035, 0.045, dl, 1250);
             });
           }
+          else if (n === 'ladderStepUp') {
+            // 사다리 한 칸씩 올라갈 때 나무 가로대 밟는 소리 (탁!)
+            tone(240 + Math.random() * 45, 0.055, 'triangle', 0.06, 0, 175);
+            noiseBurst(0.032, 0.05, 0, 1350);
+          }
+          else if (n === 'ladderStepDown') {
+            // 사다리 한 칸씩 내려갈 때 나무 가로대 디디는 소리 (툭!)
+            tone(190 + Math.random() * 35, 0.055, 'triangle', 0.058, 0, 130);
+            noiseBurst(0.032, 0.048, 0, 1100);
+          }
+          else if (n === 'walkStep') {
+            // 가로 걷기 발걸음 (사박!)
+            noiseBurst(0.04, 0.042, 0, 980);
+            tone(220 + Math.random() * 35, 0.045, 'sine', 0.032, 0, 165);
+          }
           else if (n === 'alert') {
             tone(880, 0.09, 'triangle', 0.07, 0);
             tone(1174, 0.14, 'triangle', 0.07, 0.08);
@@ -2518,9 +2583,72 @@
       return CAT_MOTIONS[id] || CAT_MOTIONS.ninja_nyang;
     }
 
-    // 은신 이동 모션:
-    // - 캐릭터별 개성 이동(쫄보냥 바들바들 종종걸음, 날쌘냥 잔상 질주, 먹보냥 통통 뒤뚱, 미라냥 어기적 등)
-    // - 위/아래/대각선 이동: 건물 안쪽에 희미하게 숨겨진 사다리를 타고 은밀하게 이동
+    // ======================== 방법 1(2x2 시트) + 방법 2(25종 공용 손발 사다리/걷기) 하이브리드 이동 엔진 ========================
+    // assets/images/cats_anim/<id>_move.png 시트가 준비된 캐릭터는 자동으로 2x2 스프라이트 시트 우선 재생!
+    // (상단 2컷: 가로 걷기, 하단 2컷: 뒷모습 손발 사다리 오르내리기)
+    const ANIM_SHEET_IDS = new Set(['ninja_nyang']);
+    const _animSheetReady = {};
+    function preloadAnimSheets() {
+      ANIM_SHEET_IDS.forEach((id) => {
+        const url = `../assets/images/cats_anim/${id}_move.png`;
+        const img = new Image();
+        img.onload = () => { _animSheetReady[id] = url; };
+        img.onerror = () => { _animSheetReady[id] = ''; };
+        img.src = url;
+      });
+    }
+    preloadAnimSheets();
+
+    function buildClimbLimbsSvg(catObj, phase) {
+      // phase 0: 왼손 위 + 오른발 위 / phase 1: 오른손 위 + 왼발 위 (사다리 양쪽 레일을 직접 잡는 고양이 손발 파츠)
+      const fur = catObj.fur || '#f3a652';
+      const pad = '#f9a8d4';
+      const lHandY = phase === 0 ? 11 : 24;
+      const rHandY = phase === 0 ? 24 : 11;
+      const lFootY = phase === 0 ? 50 : 39;
+      const rFootY = phase === 0 ? 39 : 50;
+      return `
+        <svg class="hybrid-limb-overlay" viewBox="0 0 60 60">
+          <!-- 왼손 (앞발) -->
+          <g transform="translate(11, ${lHandY})">
+            <ellipse cx="0" cy="0" rx="5.2" ry="4.4" fill="${fur}" stroke="#141722" stroke-width="2.1"/>
+            <circle cx="-1.5" cy="-1.2" r="1.1" fill="${pad}"/>
+            <circle cx="1.5" cy="-1.2" r="1.1" fill="${pad}"/>
+          </g>
+          <!-- 오른손 (앞발) -->
+          <g transform="translate(49, ${rHandY})">
+            <ellipse cx="0" cy="0" rx="5.2" ry="4.4" fill="${fur}" stroke="#141722" stroke-width="2.1"/>
+            <circle cx="-1.5" cy="-1.2" r="1.1" fill="${pad}"/>
+            <circle cx="1.5" cy="-1.2" r="1.1" fill="${pad}"/>
+          </g>
+          <!-- 왼발 (뒷발) -->
+          <g transform="translate(16, ${lFootY})">
+            <ellipse cx="0" cy="0" rx="5.4" ry="4.1" fill="${fur}" stroke="#141722" stroke-width="2.1"/>
+          </g>
+          <!-- 오른발 (뒷발) -->
+          <g transform="translate(44, ${rFootY})">
+            <ellipse cx="0" cy="0" rx="5.4" ry="4.1" fill="${fur}" stroke="#141722" stroke-width="2.1"/>
+          </g>
+        </svg>`;
+    }
+
+    function buildWalkFeetSvg(catObj, phase) {
+      // 가로 보행 시 번갈아 앞으로 내딛는 양발 파츠
+      const fur = catObj.fur || '#f3a652';
+      const lX = phase === 0 ? 22 : 36;
+      const lY = phase === 0 ? 50 : 52;
+      const rX = phase === 0 ? 39 : 24;
+      const rY = phase === 0 ? 52 : 50;
+      return `
+        <svg class="hybrid-limb-overlay" viewBox="0 0 60 60">
+          <ellipse cx="${lX}" cy="${lY}" rx="5.6" ry="3.8" fill="${fur}" stroke="#141722" stroke-width="2"/>
+          <ellipse cx="${rX}" cy="${rY}" rx="5.6" ry="3.8" fill="${fur}" stroke="#141722" stroke-width="2"/>
+        </svg>`;
+    }
+
+    // 이동 모션:
+    // - 가로 이동: 걷는 보행 모션 (스프라이트 시트 보유 시 2컷 보행, 미보유 시 발 파츠 + 2박자 걷기 바운스 + 먼지)
+    // - 위/아래/대각선 이동: 사다리를 손과 발로 한 칸씩 천천히 올라가고 내려가는 스텝 모션!
     function playStealthMove(fromPos, toPos, catObj, onComplete) {
       const sceneEl = document.querySelector('.scene');
       const boardEl = document.getElementById('board');
@@ -2538,52 +2666,72 @@
       const dx = x2 - x1, dy = y2 - y1;
       const dist = Math.hypot(dx, dy);
       const isLadderMove = (fromPos.r !== toPos.r);
+      const isGoingUp = (dy < 0);
       const bothBroken = state.broken.has(keyOf(fromPos.r, fromPos.c)) && state.broken.has(keyOf(toPos.r, toPos.c));
       const veiledClass = bothBroken ? '' : 'veiled';
       const motion = getCatMotion(catObj.id);
-      const isDash = motion.move === 'mover-inner-dash';
-      // 원작 영상 00:27 페이스에 맞춰 한눈에 보이는 여유로운 이동 속도
-      const moveDuration = isDash ? 820 : (catObj.id === 'timid_nyang' ? 1240 : 1080);
+      const isDash = !isLadderMove && (motion.move === 'mover-inner-dash');
+
+      // 시트 우선 여부 확인 (방법 1)
+      const sheetUrl = _animSheetReady[catObj.id] || (ANIM_SHEET_IDS.has(catObj.id) ? `../assets/images/cats_anim/${catObj.id}_move.png` : '');
+      const useSheet = Boolean(sheetUrl);
+
+      // 사다리 오르내리기는 손발로 한 칸씩 천천히 오르내리는 속도(1.55~2.0초), 가로 걷기는 경쾌한 보행 속도
+      const rungSteps = isLadderMove ? Math.max(5, Math.min(9, Math.round(dist / 13))) : Math.max(4, Math.min(7, Math.round(dist / 16)));
+      const moveDuration = isLadderMove
+        ? Math.round(1500 + Math.min(600, dist * 3.2))
+        : (isDash ? 780 : (catObj.id === 'timid_nyang' ? 1280 : 1080));
 
       let ladderHtml = '';
+      let ladderTiltDeg = 0;
       if (isLadderMove) {
         const angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-        const rungCount = Math.max(4, Math.floor(dist / 12));
+        // 대각선 사다리일 때 캐릭터가 사다리 기울기에 자연스럽게 맞춰지도록 각도 계산
+        const rawSlope = Math.atan2(dx, Math.abs(dy)) * (180 / Math.PI);
+        ladderTiltDeg = Math.max(-22, Math.min(22, (isGoingUp ? rawSlope : -rawSlope) * 0.42));
+
         let rungs = '';
-        for (let i = 1; i < rungCount; i++) {
-          const ry = (dist * i) / rungCount;
-          rungs += `<line x1="5" y1="${ry}" x2="19" y2="${ry}" stroke="#3c2110" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="5" y1="${ry - 0.8}" x2="19" y2="${ry - 0.8}" stroke="#b88446" stroke-width="1" stroke-linecap="round"/>`;
+        for (let i = 1; i < rungSteps; i++) {
+          const ry = (dist * i) / rungSteps;
+          rungs += `<line x1="4" y1="${ry}" x2="24" y2="${ry}" stroke="#2d180a" stroke-width="3.6" stroke-linecap="round"/>
+                    <line x1="4" y1="${ry - 0.8}" x2="24" y2="${ry - 0.8}" stroke="#d9a05b" stroke-width="1.5" stroke-linecap="round"/>`;
         }
         ladderHtml = `
-          <svg class="stealth-interior-ladder" style="position:absolute;left:${x1 - 12}px;top:${y1 - dist}px;width:24px;height:${dist}px;transform-origin:12px ${dist}px;transform:rotate(${angle}deg);" viewBox="0 0 24 ${dist}">
-            <line x1="5" y1="0" x2="5" y2="${dist}" stroke="#2d180a" stroke-width="3.8" stroke-linecap="round"/>
-            <line x1="5" y1="0" x2="5" y2="${dist}" stroke="#9e6d38" stroke-width="1.8" stroke-linecap="round"/>
-            <line x1="19" y1="0" x2="19" y2="${dist}" stroke="#2d180a" stroke-width="3.8" stroke-linecap="round"/>
-            <line x1="19" y1="0" x2="19" y2="${dist}" stroke="#9e6d38" stroke-width="1.8" stroke-linecap="round"/>
+          <svg class="stealth-interior-ladder" style="position:absolute;left:${x1 - 14}px;top:${y1 - dist}px;width:28px;height:${dist}px;transform-origin:14px ${dist}px;transform:rotate(${angle}deg);" viewBox="0 0 28 ${dist}">
+            <line x1="5" y1="0" x2="5" y2="${dist}" stroke="#2d180a" stroke-width="4.4" stroke-linecap="round"/>
+            <line x1="5" y1="0" x2="5" y2="${dist}" stroke="#b87c3e" stroke-width="2" stroke-linecap="round"/>
+            <line x1="23" y1="0" x2="23" y2="${dist}" stroke="#2d180a" stroke-width="4.4" stroke-linecap="round"/>
+            <line x1="23" y1="0" x2="23" y2="${dist}" stroke="#b87c3e" stroke-width="2" stroke-linecap="round"/>
             ${rungs}
           </svg>`;
       }
 
-      const flipStyle = (!isLadderMove && dx < 0) ? 'transform:scaleX(-1);' : '';
-      const innerCls = (isLadderMove && catObj.id !== 'timid_nyang' && !isDash) ? 'mover-inner-climb' : motion.move;
+      const flipX = (!isLadderMove && dx < 0) ? -1 : 1;
 
       movingAnim = true;
-      Sound.play(isLadderMove && catObj.id !== 'timid_nyang' && !isDash ? 'ladder' : motion.moveSound);
+      if (isDash) Sound.play('dashMove');
       render();
 
       const stage = document.createElement('div');
       stage.className = 'ladder-stage';
+
+      const initialInner = useSheet
+        ? `<div class="anim-sheet-frame" id="animFrameEl" style="background-image:url('${sheetUrl}');background-position:0% ${isLadderMove ? '100%' : '0%'};"></div>`
+        : `<div class="hybrid-mover-wrap" id="hybridMoverEl">
+             <div class="hybrid-body-wrap">${survivorCatSvg(catObj, 44, false)}</div>
+             <div id="hybridLimbsHost">${isLadderMove ? buildClimbLimbsSvg(catObj, 0) : buildWalkFeetSvg(catObj, 0)}</div>
+           </div>`;
+
       stage.innerHTML = `
         ${ladderHtml}
-        <div class="stealth-mover ${veiledClass}" id="activeClimber" style="left:${x1}px;top:${y1}px;transition:left ${moveDuration - 20}ms ${isDash ? 'cubic-bezier(0.2,0.9,0.2,1)' : 'ease-in-out'}, top ${moveDuration - 20}ms ${isDash ? 'cubic-bezier(0.2,0.9,0.2,1)' : 'ease-in-out'};">
-          <div style="width:100%;height:100%;${flipStyle}">
-            <div class="${innerCls}">${survivorCatSvg(catObj, 48, false)}</div>
+        <div class="stealth-mover ${veiledClass}" id="activeClimber" style="left:${x1}px;top:${y1}px;">
+          <div id="moverOrientEl" style="width:100%;height:100%;transform:scaleX(${flipX}) rotate(${ladderTiltDeg}deg);">
+            ${initialInner}
           </div>
         </div>`;
       sceneEl.appendChild(stage);
 
-      // 날쌘냥 등 질주형 캐릭터는 이동 경로에 잔상 2개 생성!
+      // 날쌘냥 등 가로 질주형 캐릭터 잔상
       if (isDash) {
         [0.25, 0.55].forEach((t, idx) => {
           setTimeout(() => {
@@ -2592,24 +2740,117 @@
             g.className = 'dash-ghost';
             g.style.left = `${x1 + dx * t}px`;
             g.style.top = `${y1 + dy * t}px`;
-            g.innerHTML = `<div style="width:100%;height:100%;${flipStyle}">${survivorCatSvg(catObj, 46, false)}</div>`;
+            g.innerHTML = `<div style="width:100%;height:100%;transform:scaleX(${flipX});">${survivorCatSvg(catObj, 46, false)}</div>`;
             stage.appendChild(g);
           }, idx * 120 + 60);
         });
       }
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const cl = document.getElementById('activeClimber');
-          if (cl) { cl.style.left = `${x2}px`; cl.style.top = `${y2}px`; }
-        });
-      });
+      const climberEl = stage.querySelector('#activeClimber');
+      const frameEl = stage.querySelector('#animFrameEl');
+      const hybridWrapEl = stage.querySelector('#hybridMoverEl');
+      const limbsHostEl = stage.querySelector('#hybridLimbsHost');
 
-      setTimeout(() => {
-        stage.remove();
-        movingAnim = false;
-        onComplete();
-      }, moveDuration);
+      const startTs = performance.now();
+      let lastStepIdx = -1;
+
+      function spawnDust(px, py) {
+        if (!stage.isConnected) return;
+        const d = document.createElement('div');
+        d.className = 'walk-dust-puff';
+        d.style.left = `${px - flipX * 8}px`;
+        d.style.top = `${py + 18}px`;
+        stage.appendChild(d);
+        setTimeout(() => d.remove(), 440);
+      }
+
+      function tick(now) {
+        if (!stage.isConnected) return;
+        const rawT = Math.min(1, (now - startTs) / moveDuration);
+
+        if (isLadderMove) {
+          // 계단식 스텝 곡선: 한 칸 잡고 힘주어 끌어올린 뒤 잠시 숨 고르고 다음 칸 이동!
+          const scaled = rawT * rungSteps;
+          const stepIdx = Math.min(rungSteps - 1, Math.floor(scaled));
+          const localU = scaled - stepIdx;
+          // 0~0.76 구간에서 끌어올리고, 0.76~1.0 구간에서 가로대 잡으며 살짝 정지
+          const stepEase = localU < 0.76 ? (1 - Math.pow(1 - localU / 0.76, 2.2)) : 1;
+          const easedT = Math.min(1, (stepIdx + stepEase) / rungSteps);
+
+          const cx = x1 + dx * easedT;
+          const cy = y1 + dy * easedT;
+          const phase = stepIdx % 2;
+
+          if (climberEl) {
+            climberEl.style.left = `${cx}px`;
+            climberEl.style.top = `${cy}px`;
+          }
+
+          // 한 칸 오르내릴 때마다 손발 교차 + 나무 사다리 발판음
+          if (stepIdx !== lastStepIdx) {
+            lastStepIdx = stepIdx;
+            Sound.play(isGoingUp ? 'ladderStepUp' : 'ladderStepDown');
+            if (useSheet && frameEl) {
+              frameEl.style.backgroundPosition = `${phase === 0 ? '0%' : '100%'} 100%`;
+            } else if (limbsHostEl) {
+              limbsHostEl.innerHTML = buildClimbLimbsSvg(catObj, phase);
+            }
+          }
+
+          // 손발 교차에 맞춘 몸통 미세 체중 이동 (오른손 잡을 때 살짝 우측, 왼손 잡을 때 좌측)
+          const pullEffort = Math.sin(Math.min(1, localU / 0.76) * Math.PI);
+          const swayDeg = (phase === 0 ? -4.5 : 4.5) * (0.4 + 0.6 * pullEffort);
+          const bobY = (isGoingUp ? -2.2 : 1.8) * pullEffort;
+          if (useSheet && frameEl) {
+            frameEl.style.transform = `translateY(${bobY.toFixed(1)}px) rotate(${swayDeg.toFixed(1)}deg)`;
+          } else if (hybridWrapEl) {
+            hybridWrapEl.style.transform = `translateY(${bobY.toFixed(1)}px) rotate(${swayDeg.toFixed(1)}deg) scaleY(${(1 - 0.04 * pullEffort).toFixed(3)})`;
+          }
+        } else {
+          // 가로 걷기: 경쾌한 2박자 보행 + 발걸음 먼지 + 좌우 시선
+          const easedT = isDash ? (1 - Math.pow(1 - rawT, 2.5)) : (rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2);
+          const cx = x1 + dx * easedT;
+          const cy = y1 + dy * easedT;
+          const stepIdx = Math.min(rungSteps - 1, Math.floor(rawT * rungSteps));
+          const localU = (rawT * rungSteps) - stepIdx;
+          const phase = stepIdx % 2;
+
+          if (climberEl) {
+            climberEl.style.left = `${cx}px`;
+            climberEl.style.top = `${cy}px`;
+          }
+
+          if (stepIdx !== lastStepIdx) {
+            lastStepIdx = stepIdx;
+            if (!isDash) Sound.play('walkStep');
+            spawnDust(cx, cy);
+            if (useSheet && frameEl) {
+              frameEl.style.backgroundPosition = `${phase === 0 ? '0%' : '100%'} 0%`;
+            } else if (limbsHostEl) {
+              limbsHostEl.innerHTML = buildWalkFeetSvg(catObj, phase);
+            }
+          }
+
+          const hopY = -Math.sin(localU * Math.PI) * (catObj.id === 'foodie_nyang' ? 5.5 : 3.4);
+          const walkTilt = (phase === 0 ? -4 : 4) * Math.sin(localU * Math.PI);
+          if (useSheet && frameEl) {
+            frameEl.style.transform = `translateY(${hopY.toFixed(1)}px) rotate(${walkTilt.toFixed(1)}deg)`;
+          } else if (hybridWrapEl) {
+            const lean = isDash ? ' skewX(-14deg)' : '';
+            hybridWrapEl.style.transform = `translateY(${hopY.toFixed(1)}px) rotate(${walkTilt.toFixed(1)}deg)${lean}`;
+          }
+        }
+
+        if (rawT < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          stage.remove();
+          movingAnim = false;
+          onComplete();
+        }
+      }
+
+      requestAnimationFrame(tick);
     }
 
     function startTurn(idx) {

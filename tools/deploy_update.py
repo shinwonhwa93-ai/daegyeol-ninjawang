@@ -40,6 +40,7 @@ INCLUDE_DIRS = [
     "preview",
     "assets/icons",
     "assets/images/cats",
+    "assets/images/cats_anim",
     "mobile_shell_android",
     ".github",
     "tools",
