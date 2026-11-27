@@ -639,10 +639,18 @@
       z-index: 22;
       overflow: hidden;
     }
-    /* 사다리 나무 레일·가로대 시인성 강화 (손과 발이 가로대를 잡는 연출이 뚜렷하게 보이도록) */
+    /* 사다리: 문이 멀쩡한 구간에서는 창호지 뒤 건물 내부처럼 흐릿하게, 둘 다 깨진 방이면 선명하게 */
     .stealth-interior-ladder {
-      opacity: 0.9;
+      opacity: 0.42;
+      filter: blur(0.35px) sepia(0.22) brightness(0.9);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.95) 10%, rgba(0,0,0,0.95) 90%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.95) 10%, rgba(0,0,0,0.95) 90%, transparent 100%);
+    }
+    .stealth-interior-ladder.clear-ladder {
+      opacity: 0.92;
       filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+      -webkit-mask-image: none;
+      mask-image: none;
     }
     .stealth-mover {
       position: absolute;
@@ -651,22 +659,25 @@
       margin-left: -26px;
       margin-top: -26px;
       z-index: 24;
-      will-change: left, top, transform;
+      will-change: left, top, transform, opacity;
+      transition: opacity 0.16s ease, filter 0.16s ease;
     }
-    /* 문이 안 부서진 구간을 지날 때도 이동 모션이 잘 보이도록 은은한 은신 베일 */
+    /* 문이 안 부서진 구간을 지날 때는 창호지 문 뒤에 숨어 비쳐 보이는 흐릿한 은신 상태 유지! */
     .stealth-mover.veiled {
-      opacity: 0.86;
-      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+      opacity: 0.48;
+      filter: blur(0.3px) brightness(0.92) saturate(0.86);
     }
     .stealth-mover.veiled::after {
       content: '';
       position: absolute;
-      inset: 3px;
-      border-radius: 6px;
+      inset: 1px;
+      border-radius: 5px;
       background-image:
-        repeating-linear-gradient(0deg, transparent 0 10px, rgba(96, 58, 24, 0.16) 10px 11px),
-        repeating-linear-gradient(90deg, transparent 0 11px, rgba(96, 58, 24, 0.16) 11px 12px);
+        repeating-linear-gradient(0deg, transparent 0 10px, rgba(60, 34, 16, 0.42) 10px 11.6px),
+        repeating-linear-gradient(90deg, transparent 0 11px, rgba(60, 34, 16, 0.42) 11px 12.6px),
+        linear-gradient(180deg, rgba(248, 242, 231, 0.36), rgba(228, 212, 190, 0.36));
       pointer-events: none;
+      z-index: 8;
     }
     /* 방법 1: 2x2 스프라이트 시트(상단: 걷기 2컷, 하단: 사다리 오르내리기 2컷) 렌더러 */
     .anim-sheet-frame {
@@ -2684,8 +2695,10 @@
       const dx = x2 - x1, dy = y2 - y1;
       const dist = Math.hypot(dx, dy);
       const isGoingUp = (dy < 0);
-      const bothBroken = state.broken.has(keyOf(fromPos.r, fromPos.c)) && state.broken.has(keyOf(toPos.r, toPos.c));
-      const veiledClass = bothBroken ? '' : 'veiled';
+      const fromBroken = state.broken.has(keyOf(fromPos.r, fromPos.c));
+      const toBroken = state.broken.has(keyOf(toPos.r, toPos.c));
+      const bothBroken = fromBroken && toBroken;
+      const initialVeiledClass = fromBroken ? '' : 'veiled';
       const motion = getCatMotion(catObj.id);
       const isDash = !isLadderMove && (motion.move === 'mover-inner-dash');
 
@@ -2714,8 +2727,9 @@
           rungs += `<line x1="4" y1="${ry}" x2="24" y2="${ry}" stroke="#2d180a" stroke-width="3.6" stroke-linecap="round"/>
                     <line x1="4" y1="${ry - 0.8}" x2="24" y2="${ry - 0.8}" stroke="#d9a05b" stroke-width="1.5" stroke-linecap="round"/>`;
         }
+        const ladderCls = bothBroken ? 'stealth-interior-ladder clear-ladder' : 'stealth-interior-ladder';
         ladderHtml = `
-          <svg class="stealth-interior-ladder" style="position:absolute;left:${x1 - 14}px;top:${y1 - dist}px;width:28px;height:${dist}px;transform-origin:14px ${dist}px;transform:rotate(${angle}deg);" viewBox="0 0 28 ${dist}">
+          <svg class="${ladderCls}" style="position:absolute;left:${x1 - 14}px;top:${y1 - dist}px;width:28px;height:${dist}px;transform-origin:14px ${dist}px;transform:rotate(${angle}deg);" viewBox="0 0 28 ${dist}">
             <line x1="5" y1="0" x2="5" y2="${dist}" stroke="#2d180a" stroke-width="4.4" stroke-linecap="round"/>
             <line x1="5" y1="0" x2="5" y2="${dist}" stroke="#b87c3e" stroke-width="2" stroke-linecap="round"/>
             <line x1="23" y1="0" x2="23" y2="${dist}" stroke="#2d180a" stroke-width="4.4" stroke-linecap="round"/>
@@ -2743,7 +2757,7 @@
 
       stage.innerHTML = `
         ${ladderHtml}
-        <div class="stealth-mover ${veiledClass}" id="activeClimber" style="left:${x1}px;top:${y1}px;">
+        <div class="stealth-mover ${initialVeiledClass}" id="activeClimber" style="left:${x1}px;top:${y1}px;">
           <div id="moverOrientEl" style="width:100%;height:100%;transform:scaleX(${flipX}) rotate(${ladderTiltDeg}deg);">
             ${initialInner}
           </div>
@@ -2786,6 +2800,12 @@
       function tick(now) {
         if (!stage.isConnected) return;
         const rawT = Math.min(1, (now - startTs) / moveDuration);
+
+        // 현재 지나가는 구간이 깨진 방이면 선명, 문이 있는 방이면 창호지 뒤 흐릿한 은신 상태 실시간 전환!
+        if (climberEl) {
+          const inBrokenZone = rawT < 0.46 ? fromBroken : (rawT > 0.54 ? toBroken : bothBroken);
+          climberEl.classList.toggle('veiled', !inBrokenZone);
+        }
 
         if (isLadderMove) {
           // 계단식 스텝 곡선: 한 칸 잡고 힘주어 끌어올린 뒤 잠시 숨 고르고 다음 칸 이동!
@@ -3208,8 +3228,10 @@
           const staticWrap = roomEl.querySelector('.room-cat-wrap');
           if (staticWrap) staticWrap.style.visibility = 'hidden';
 
+          const attackerInBroken = state.broken.has(keyOf(attacker.pos.r, attacker.pos.c));
           const actor = document.createElement('div');
-          actor.style.cssText = `position:absolute;left:${actorLeft}px;top:${actorTop}px;width:${actorSize}px;height:${actorSize}px;transform-origin:50% 100%;z-index:27;pointer-events:none;`;
+          actor.className = attackerInBroken ? '' : 'stealth-mover veiled';
+          actor.style.cssText = `position:absolute;left:${actorLeft}px;top:${actorTop}px;margin:0;width:${actorSize}px;height:${actorSize}px;transform-origin:50% 100%;z-index:27;pointer-events:none;`;
           const shX = (330 / 512) * actorSize;
           const shY = ((278 + 33) / 512) * actorSize;
           const armW = (180 / 512) * actorSize;
@@ -3941,11 +3963,13 @@
         html += `<div class="pagoda-floor f${r}">`;
         for (let col=0; col<BOARD_SIZE; col++) {
           const p = {r,c:col}, k = keyOf(r,col);
+          const isRev = rev.has(k), isBroken = state.broken.has(k), isOrb = state.orb && samePos(state.orb, p);
           const isMe = state.phase!=='selectPosition' && samePos(meP.pos, p);
+          // 문이 깨진 방(isBroken)에 상대가 있으면 문이 없으므로 항상 선명하게 노출!
           const isEn = (state.curIdx === vIdx && samePos(state.detectedEnemy, p))
+            || (state.phase!=='selectPosition' && isBroken && samePos(enP.pos, p))
             || (state.phase==='gameOver' && samePos(enP.pos, p))
             || (debugEnemy && state.phase!=='selectPosition' && samePos(enP.pos, p));
-          const isRev = rev.has(k), isBroken = state.broken.has(k), isOrb = state.orb && samePos(state.orb, p);
           const showMeChar = isMe && !movingAnim;
           const cls = ['room'];
           if (isBroken) cls.push('broken');
