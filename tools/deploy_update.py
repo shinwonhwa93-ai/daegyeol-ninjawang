@@ -38,7 +38,9 @@ INCLUDE_ROOT_FILES = [
 
 INCLUDE_DIRS = [
     "preview",
+    "assets/audio",
     "assets/icons",
+    "assets/images/board",
     "assets/images/cats",
     "assets/images/cats_anim",
     "mobile_shell_android",

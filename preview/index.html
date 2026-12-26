@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>대결 닌자냥 - 냥냥기사단풍 25종 2D 고양이 영웅 · 5×5 일본 기왓집 대전</title>
-  <meta name="theme-color" content="#141928" />
+  <title>대결 닌자냥</title>
+  <meta name="theme-color" content="#0b1121" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,6 +12,14 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="../assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="./ui-icons.js"></script>
+  <script src="./anim-engine.js"></script>
+  <script src="./vfx-engine.js"></script>
+  <script src="./audio-engine.js"></script>
+  <script src="./cat-data.js"></script>
   <style>
     :root {
       --navy-bg: #232b42;
@@ -422,13 +430,7 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.45);
     }
     .pagoda-roof-top::before {
-      content: '🏯';
-      position: absolute;
-      top: -13px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 14px;
-      filter: drop-shadow(0 2px 2px #000);
+      content: none;
     }
     .pagoda-floor {
       display: grid;
@@ -554,7 +556,7 @@
     .cat-idle-plump   { animation: idlePlump 1.35s ease-in-out infinite; }
     .cat-idle-timid   { animation: idleTimid 2.4s linear infinite; }
     .cat-idle-timid::after {
-      content:'💧'; position:absolute; top:2px; right:1px; font-size:10px;
+      content:''; position:absolute; top:1px; right:1px; width:12px; height:12px;
       animation: timidSweatDrop 2.4s ease-in-out infinite;
     }
     .cat-idle-noble   { animation: idleNoble 1.9s ease-in-out infinite; }
@@ -745,7 +747,7 @@
       animation: timidScuttle 0.14s ease-in-out infinite alternate;
     }
     .mover-inner-timid::after {
-      content:'💦'; position:absolute; top:-4px; left:-6px; font-size:12px;
+      content:''; position:absolute; top:-4px; left:-6px; width:14px; height:14px;
       animation: timidTrailSweat 0.28s linear infinite;
     }
     @keyframes timidScuttle {
@@ -1277,17 +1279,22 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="./ui-theme.css" />
+  <link rel="stylesheet" href="./board-theme.css" />
+  <link rel="stylesheet" href="./vfx-theme.css" />
 </head>
 <body data-mobile-tab="game">
-  <!-- 왼쪽: 탕탕특공대 스타일 '모든 닌자냥' 25종 2D 캐릭터 도감 & 선택 화면 -->
+  <!-- 왼쪽: 수호 닌자냥 25종 도감 & 선택 화면 -->
   <div class="survivor-codex">
     <div class="sv-topbar">
-      <div class="sv-mini-avatar" id="svTopAvatar"></div>
-      <div>
-        <div class="sv-player-name">🐾 대결 닌자냥</div>
-        <div style="font-size:10px;color:#94a3b8;font-weight:800;">5×5 일본 기왓집 대전 · 25종</div>
-      </div>
-      <div class="sv-currency">🪙 <span id="svCoins">150</span> 냥</div>
+      <button type="button" class="sv-brand-btn" onclick="tapDevTrigger()" aria-label="대결 닌자냥">
+        <div class="sv-mini-avatar" id="svTopAvatar"></div>
+        <div>
+          <div class="sv-player-name"><span data-ico="paw" data-sz="17"></span> 대결 닌자냥</div>
+          <div class="sv-sub-caption" id="svOwnedSub">보유 수호냥 5 / 25</div>
+        </div>
+      </button>
+      <div class="sv-currency"><span data-ico="coin" data-sz="16"></span><span id="svCoins">150</span> 냥</div>
     </div>
 
     <div class="sv-hero-stage" id="svHeroStage">
@@ -1302,8 +1309,16 @@
             <div class="sv-char-name" id="svHeroName">닌자냥</div>
             <div class="sv-tier-pill" id="svHeroTier">기본</div>
           </div>
-          <div class="sv-stat-row"><span>⚔️ ATK (전원 동일)</span><span>20</span></div>
-          <div class="sv-stat-row"><span>❤️ HP (전원 동일)</span><span>100</span></div>
+          <div class="sv-stat-grid">
+            <div class="sv-stat-chip">
+              <span class="sv-stat-label"><span data-ico="sword" data-sz="14"></span> 공격력</span>
+              <span class="sv-stat-val">20</span>
+            </div>
+            <div class="sv-stat-chip">
+              <span class="sv-stat-label"><span data-ico="heart" data-sz="14"></span> 체력</span>
+              <span class="sv-stat-val">100</span>
+            </div>
+          </div>
           <div class="sv-desc-box" id="svHeroDesc"></div>
         </div>
       </div>
@@ -1311,35 +1326,29 @@
     </div>
 
     <div class="sv-section-bar">
-      <div class="sv-section-title">모든 닌자냥 (25종)</div>
+      <div class="sv-section-title"><span data-ico="scroll" data-sz="17"></span> 수호 닌자 도감</div>
       <div class="sv-filter-row" id="svFilterRow"></div>
     </div>
 
     <div class="sv-grid" id="svGrid"></div>
-
-    <div class="sv-footer-tools">
-      <button class="tool-btn" onclick="addCoins(500)">🪙 엽전 +500</button>
-      <button class="tool-btn" onclick="unlockAll()">🔓 25종 전체 해금</button>
-      <button class="tool-btn" onclick="finishMatch(0)">🏆 승리(+250냥) 체험</button>
-    </div>
   </div>
 
-  <!-- 오른쪽: 5×5 일본 기왓집(천수각) 대결 보드 -->
+  <!-- 오른쪽: 천수각 대결 보드 -->
   <div class="game-shell" id="gameShell">
     <div class="scene">
+      <div class="scene-ambient-layer" id="sceneAmbient" aria-hidden="true"></div>
       <div class="top-strip">
-        <div class="title-pill">🏯 5×5 일본 기왓집 대결</div>
+        <div class="title-pill" onclick="tapDevTrigger()"><span data-ico="castle" data-sz="17"></span> 천수각 대결</div>
         <div class="mini-btns">
           <button class="mini-btn" id="modeBtn" onclick="toggleMode()">AI</button>
-          <button class="mini-btn" id="dbgBtn" onclick="debugEnemy=!debugEnemy;render();">👁️ 적</button>
-          <button class="mini-btn" id="bgmBtn" onclick="toggleBgm()">🎵</button>
-          <button class="mini-btn" onclick="resetGame()">↻</button>
+          <button class="mini-btn" id="bgmBtn" onclick="toggleBgm()" aria-label="배경음 토글"><span id="bgmIco" data-ico="music" data-sz="16"></span></button>
+          <button class="mini-btn" onclick="resetGame()" aria-label="새 대결 시작"><span data-ico="refresh" data-sz="15"></span></button>
         </div>
       </div>
       <div class="castle-signboard" id="statusBar">위치 선택</div>
       <div class="turn-timer-badge side-right" id="turnTimer">
         <div class="turn-timer-num" id="turnTimerNum">10</div>
-        <div class="turn-timer-sand">⏳</div>
+        <div class="turn-timer-sand"><span data-ico="hourglass" data-sz="18"></span></div>
         <div class="turn-timer-bar"><div class="turn-timer-fill" id="turnTimerFill" style="width:100%;"></div></div>
       </div>
       <div class="pagoda-wrap" id="board"></div>
@@ -1349,15 +1358,17 @@
       <div class="vs-card" id="vsP1">
         <div id="vsAv1"></div>
         <div>
-          <div style="font-size:11px;font-weight:900;color:#fde047;" id="vsName1">닌자냥</div>
-          <div style="font-size:10px;font-weight:800;color:#4ade80;" id="vsHp1">HP 100</div>
+          <div class="vs-name" style="color:#fde68a;" id="vsName1">닌자냥</div>
+          <div class="vs-hp-text" id="vsHp1">HP 100/100</div>
+          <div class="vs-hp-track"><div class="vs-hp-fill" id="vsHpBar1" style="width:100%;"></div></div>
         </div>
       </div>
-      <div style="font-size:12px;font-weight:900;color:#facc15;">VS</div>
+      <div class="vs-badge">VS</div>
       <div class="vs-card" id="vsP2">
         <div style="text-align:right;">
-          <div style="font-size:11px;font-weight:900;color:#fca5a5;" id="vsName2">그림자냥</div>
-          <div style="font-size:10px;font-weight:800;color:#4ade80;" id="vsHp2">HP 100</div>
+          <div class="vs-name" style="color:#fca5a5;" id="vsName2">그림자냥</div>
+          <div class="vs-hp-text" id="vsHp2">HP 100/100</div>
+          <div class="vs-hp-track" style="margin-left:auto;"><div class="vs-hp-fill" id="vsHpBar2" style="width:100%;"></div></div>
         </div>
         <div id="vsAv2"></div>
       </div>
@@ -1365,10 +1376,10 @@
 
     <div class="action-dock">
       <div class="primary-row">
-        <button class="arcade-btn red" id="btnAtk" onclick="pressAttack()">⚔️ 공격</button>
-        <button class="arcade-btn green" id="btnMov" onclick="pressMove()">👣 이동</button>
-        <button class="arcade-btn blue" id="btnSkp" onclick="pressSkip()">공격 Skip</button>
-        <button class="arcade-btn gold" id="btnNxt" onclick="pressNext()">Next</button>
+        <button class="arcade-btn red" id="btnAtk" onclick="pressAttack()"><span data-ico="crossedSwords" data-sz="16"></span> 공격</button>
+        <button class="arcade-btn green" id="btnMov" onclick="pressMove()"><span data-ico="footstep" data-sz="16"></span> 이동</button>
+        <button class="arcade-btn blue" id="btnSkp" onclick="pressSkip()"><span data-ico="skip" data-sz="14"></span> 턴 넘김</button>
+        <button class="arcade-btn gold" id="btnNxt" onclick="pressNext()">다음 <span data-ico="next" data-sz="13"></span></button>
       </div>
       <div class="item-groups">
         <div class="item-box" onclick="openItemSheet('defense')">
@@ -1387,7 +1398,7 @@
     </div>
 
     <div class="msg-footer">
-      <div class="msg-box" id="alertBanner">5×5 일본 기왓집에서 시작할 방을 선택하세요!</div>
+      <div class="msg-box" id="alertBanner">천수각에서 시작할 방을 선택하세요.</div>
     </div>
 
     <div class="overlay" id="itemOverlay" onclick="if(event.target===this) closeItemSheet()">
@@ -1399,783 +1410,7 @@
   </div>
 
   <script>
-    const TIERS = {
-      basic:  { id:'basic',  label:'기본', mark:'N',  bg:'#808080', stage:'linear-gradient(180deg,#9ca3af,#6b7280)', price:0 },
-      rare:   { id:'rare',   label:'희귀', mark:'R',  bg:'#2563EB', stage:'linear-gradient(180deg,#3b82f6,#1d4ed8)', price:300 },
-      hero:   { id:'hero',   label:'영웅', mark:'SR', bg:'#7C3AED', stage:'linear-gradient(180deg,#9333ea,#5b21b6)', price:500 },
-      legend: { id:'legend', label:'전설', mark:'S',  bg:'#EAB308', stage:'linear-gradient(180deg,#facc15,#ca8a04)', price:800 },
-      mythic: { id:'mythic', label:'신화', mark:'SP', bg:'#DC2626', stage:'linear-gradient(180deg,#ef4444,#991b1b)', price:1500 },
-    };
-
-    const CATS = [
-      // 기본 5 (#808080)
-      { id:'ninja_nyang', name:'닌자냥', tier:'basic', fur:'#f3a652', fur2:'#c76c1b', belly:'#fff5e4', cape:'#1e3a8a', suit:'#1e293b', trim:'#facc15', acc:'#ef4444', eye:'#10b981', eye2:'#047857', wpn:'kunai', expr:'heroic_grin', concept:'정통 닌자 복면과 붉은 머리띠를 두른 패기 넘치는 치즈태비 닌자', guide:'굵은 전사 눈썹 · 반짝이는 에메랄드 눈 · 송곳니 웃음 · 남색 두건 · 강철 쿠나이' },
-      { id:'alley_nyang', name:'골목냥', tier:'basic', fur:'#94a3b8', fur2:'#475569', belly:'#f1f5f9', cape:'#15803d', suit:'#334155', trim:'#cbd5e1', acc:'#22c55e', eye:'#f59e0b', eye2:'#b45309', wpn:'club_wood', expr:'cocky_smirk', concept:'콧등에 반창고를 붙이고 한쪽 귀가 찢어진 터프한 골목대장 고등어태비', guide:'치켜올린 터프 눈썹 · 호박색 눈 · 콧등 반창고 · 찢어진 귀 · 썩소' },
-      { id:'swift_nyang', name:'날쌘냥', tier:'basic', fur:'#27303f', fur2:'#0f172a', belly:'#ffffff', cape:'#0d9488', suit:'#0f172a', trim:'#5eead4', acc:'#14b8a6', eye:'#38bdf8', eye2:'#0284c7', wpn:'shuriken', expr:'sharp_focus', concept:'바람을 가르며 질주하는 날렵한 턱시도 고양이 닌자', guide:'매섭게 가늘어진 푸른 눈매 · 진지한 집중 표정 · 길게 휘날리는 청록 머플러' },
-      { id:'foodie_nyang', name:'먹보냥', tier:'basic', fur:'#f6c896', fur2:'#b46528', belly:'#fffbeb', cape:'#f59e0b', suit:'#78350f', trim:'#fde047', acc:'#facc15', eye:'#141722', eye2:'#141722', wpn:'onigiri', expr:'happy_eat', concept:'김 삼각주먹밥을 꼭 끌어안은 통통하고 행복한 삼색 고양이', guide:'초승달 눈웃음 · 통통한 발그레 볼 · 입가 밥풀 · 노란 턱받이 · 삼각주먹밥' },
-      { id:'timid_nyang', name:'쫄보냥', tier:'basic', fur:'#f6e7cb', fur2:'#d4bc94', belly:'#fffdf7', cape:'#94a3b8', suit:'#475569', trim:'#cbd5e1', acc:'#38bdf8', eye:'#141722', eye2:'#141722', wpn:'none', expr:'timid_shut', concept:'작은 소리에도 화들짝 놀라 눈을 꼭 감고 웅크리는 겁쟁이 아기 고양이', guide:'질끈 감은 >< 눈 · 팔자 걱정 눈썹 · 바짝 쫑긋 선 귀 · 웅크린 포즈 · 식은땀' },
-      // 희귀 5 (#2563EB)
-      { id:'amhaeng_nyang', name:'암행냥', tier:'rare', fur:'#f1f5f9', fur2:'#94a3b8', belly:'#ffffff', cape:'#1e3a8a', suit:'#1d4ed8', trim:'#f59e0b', acc:'#dc2626', eye:'#d97706', eye2:'#78350f', wpn:'mapae', expr:'noble_stern', concept:'조선 암행어사 갓과 망토를 두르고 마패를 치켜든 위엄 있는 감찰 고양이', guide:'근엄한 굵은 눈썹 · 금갈색 눈 · 턱수염 털 · 검은 전통 갓·갓끈 · 구리 마패' },
-      { id:'mummy_nyang', name:'미라냥', tier:'rare', fur:'#e9dec8', fur2:'#b5a488', belly:'#f6efe2', cape:'#cfc2aa', suit:'#9f917a', trim:'#fde047', acc:'#dc2626', eye:'#fde047', eye2:'#ca8a04', wpn:'talisman', expr:'mummy_peek', concept:'온몸에 고대 붕대를 둘둘 감고 노란 눈을 번뜩이는 미라 고양이', guide:'붕대 틈새 짝눈 발광 황금 눈 · 이마 붉은 부적 · 흩날리는 붕대 끝자락' },
-      { id:'thief_nyang', name:'도둑냥', tier:'rare', fur:'#232733', fur2:'#0b0d14', belly:'#475569', cape:'#15803d', suit:'#111827', trim:'#facc15', acc:'#22c55e', eye:'#a3e635', eye2:'#4d7c0f', wpn:'sack', expr:'sly_bandit', concept:'엽전 보따리를 어깨에 메고 능글맞게 웃는 괴도 흑묘', guide:'검은 도둑 안대 · 능글맞은 라임색 반눈 · 치켜올린 눈썹 · 엽전 보따리' },
-      { id:'doggy_nyang', name:'개냥이', tier:'rare', fur:'#e3b784', fur2:'#a67038', belly:'#fff7ed', cape:'#ef4444', suit:'#92400e', trim:'#fde047', acc:'#f472b6', eye:'#3b2416', eye2:'#1c1008', wpn:'bone', expr:'puppy_joy', concept:'강아지 귀 후드를 쓰고 혀를 빼꼼 내민 초롱초롱 해맑은 개냥이', guide:'별빛 초롱초롱 강아지 눈 · 순한 둥근 눈썹 · 내민 분홍 혀 · 처진 강아지 귀' },
-      { id:'pirate_nyang', name:'해적냥', tier:'rare', fur:'#df7728', fur2:'#9a430b', belly:'#ffedd5', cape:'#b91c1c', suit:'#1f2937', trim:'#facc15', acc:'#ef4444', eye:'#facc15', eye2:'#b45309', wpn:'cutlass', expr:'pirate_roar', concept:'생선뼈 선장 모자와 안대를 쓰고 호탕하게 웃는 거친 해적 고양이', guide:'검은 안대 · 호쾌한 황금 외눈 · 송곳니 호탕 웃음 · 생선뼈 모자 · 해적검' },
-      // 영웅 7 (#7C3AED)
-      { id:'shadow_nyang', name:'그림자냥', tier:'hero', fur:'#18181f', fur2:'#09090d', belly:'#2c2c38', cape:'#6d28d9', suit:'#1e1b4b', trim:'#c084fc', acc:'#e879f9', eye:'#f43f5e', eye2:'#9f1239', wpn:'dual_dagger', expr:'assassin_glare', concept:'어둠 속 연기처럼 스며드는 칠흑 그림자 쌍단검 암살 고양이', guide:'날카롭게 찢어진 진홍·자주 발광 눈 · 복면 마스크 · 쌍그림자 단검' },
-      { id:'wind_nyang', name:'풍운냥', tier:'hero', fur:'#9aa8ba', fur2:'#5b6a7d', belly:'#eef2f6', cape:'#0891b2', suit:'#164e63', trim:'#e0f2fe', acc:'#22d3ee', eye:'#2dd4bf', eye2:'#0f766e', wpn:'katana', expr:'cool_ronin', concept:'기울여 쓴 대나무 삿갓 아래로 바람을 가르는 방랑 검객 고양이', guide:'여유로운 카리스마 반눈 · 입에 문 대나무 잎 · 대나무 삿갓 · 발도 일본도' },
-      { id:'arcane_nyang', name:'비술냥', tier:'hero', fur:'#f3e4cd', fur2:'#5d3a21', belly:'#fff8ee', cape:'#7c3aed', suit:'#3b0764', trim:'#fde047', acc:'#ef4444', eye:'#38bdf8', eye2:'#1d4ed8', wpn:'talisman3', expr:'mystic_serene', concept:'부적 3장과 붉은 염주로 고대 비술을 펼치는 신비한 샴 주술사 고양이', guide:'샴 고양이 짙은 얼굴 마스크 · 신비로운 푸른 아몬드 눈 · 인술 손동작 · 부적 3장' },
-      { id:'sphinx_nyang', name:'스핑크스냥', tier:'hero', fur:'#e9c6b0', fur2:'#ba8f76', belly:'#f8e6da', cape:'#1d4ed8', suit:'#1e3a8a', trim:'#facc15', acc:'#38bdf8', eye:'#facc15', eye2:'#a16207', wpn:'ankh', expr:'regal_eyeliner', concept:'황금 파라오 네메스 두건과 이집트 아이라인을 두른 고귀한 사막 고양이', guide:'이집트 윙 아이라인 · 도도한 금빛 눈 · 큰 뾰족 귀 · 파라오 두건 · 앙크 지팡이' },
-      { id:'guardian_nyang', name:'수호냥', tier:'hero', fur:'#e2e8f0', fur2:'#8d9eb3', belly:'#ffffff', cape:'#1d4ed8', suit:'#334155', trim:'#facc15', acc:'#3b82f6', eye:'#38bdf8', eye2:'#1e40af', wpn:'shield', expr:'brave_knight', concept:'동양 경갑옷과 발바닥 문양 팔각 방패를 든 듬직한 천수각 수호 기사', guide:'굳건한 일자 영웅 눈썹 · 용맹한 청안 · 동양 갑옷 · 황금 발바닥 방패' },
-      { id:'devil_nyang', name:'악마냥', tier:'hero', fur:'#4c1d95', fur2:'#270c54', belly:'#7c3aed', cape:'#991b1b', suit:'#1f1629', trim:'#f43f5e', acc:'#ef4444', eye:'#fb7185', eye2:'#be123c', wpn:'trident', expr:'wicked_fang', concept:'붉은 뿔과 박쥐 날개, 화살표 꼬리로 장난을 치는 소악마 고양이', guide:'세로 동공 진홍 악마 눈 · 뾰족한 악동 눈썹 · 쌍송곳니 · 박쥐 날개 · 삼지창' },
-      { id:'angel_nyang', name:'천사냥', tier:'hero', fur:'#ffffff', fur2:'#dbeafe', belly:'#ffffff', cape:'#7dd3fc', suit:'#e0f2fe', trim:'#fde047', acc:'#38bdf8', eye:'#38bdf8', eye2:'#0284c7', wpn:'star_wand', expr:'gentle_angel', concept:'황금 광륜과 보송한 흰 깃털 날개를 달고 미소 짓는 순백 천사 고양이', guide:'긴 속눈썹 별빛 하늘 눈 · 온화한 미소 · 황금 광륜 · 흰 깃털 날개 · 별 지팡이' },
-      // 전설 5 (#EAB308)
-      { id:'white_tiger_nyang', name:'백호냥', tier:'legend', fur:'#f8fafc', fur2:'#cbd5e1', belly:'#ffffff', cape:'#dc2626', suit:'#1e293b', trim:'#facc15', acc:'#38bdf8', eye:'#facc15', eye2:'#b45309', wpn:'tiger_claw', expr:'fierce_roar', concept:'동양 신수 백호의 위엄과 청백 영기를 품은 포효하는 백호 대장군', guide:'이마 王 무늬 · 굵은 백호 눈썹 · 포효하는 송곳니 입 · 검은 호랑이 줄무늬 · 황금 견갑' },
-      { id:'illusion_nyang', name:'환영냥', tier:'legend', fur:'#fce7f3', fur2:'#f472b6', belly:'#ffffff', cape:'#be185d', suit:'#831843', trim:'#fde047', acc:'#f43f5e', eye:'#facc15', eye2:'#a855f7', wpn:'fan', expr:'odd_allure', concept:'여우 가면과 황금 벚꽃 부채, 오드아이로 상대를 홀리는 환술 고양이', guide:'금·보라 오드아이 · 붉은 눈꼬리 화장 · 비스듬한 여우 가면 · 황금 벚꽃 부채' },
-      { id:'chrono_nyang', name:'시공냥', tier:'legend', fur:'#1e3a8a', fur2:'#132252', belly:'#fef3c7', cape:'#0284c7', suit:'#0f172a', trim:'#fde047', acc:'#38bdf8', eye:'#38bdf8', eye2:'#facc15', wpn:'hourglass', expr:'clever_time', concept:'황금 모래시계·회전 시계 바늘·시간 포탈을 다루는 시간여행 고양이', guide:'총명한 시계문양 청금 눈 · 황동 고글 · 황금 모래시계 · 등 뒤 시계 바늘 포탈' },
-      { id:'dracula_nyang', name:'드라쿨라냥', tier:'legend', fur:'#e2e8f0', fur2:'#94a3b8', belly:'#ffffff', cape:'#991b1b', suit:'#111827', trim:'#ef4444', acc:'#dc2626', eye:'#ef4444', eye2:'#7f1d1d', wpn:'vamp_rose', expr:'vamp_smirk', concept:'높은 깃 검붉은 백작 망토와 쌍송곳니를 지닌 고귀한 흡혈귀 고양이', guide:'고혹적인 반눈 진홍 눈 · 넘긴 검은 앞머리 · 쌍송곳니 · 높은 깃 망토 · 미니 박쥐' },
-      { id:'phoenix_nyang', name:'불사조냥', tier:'legend', fur:'#fb923c', fur2:'#c2410c', belly:'#fef3c7', cape:'#dc2626', suit:'#7c2d12', trim:'#fde047', acc:'#f97316', eye:'#fde047', eye2:'#ea580c', wpn:'flame_blade', expr:'blazing_hero', concept:'타오르는 황금·주홍 깃털 날개를 활짝 펼친 영원한 불꽃 고양이', guide:'불타오르는 황금 눈 · 불꽃 눈썹 · 머리 위 불꽃 깃털 · 활짝 펼친 불꽃 날개' },
-      // 신화 3 (#DC2626)
-      { id:'primordial_nyang', name:'태초냥', tier:'mythic', fur:'#fffbeb', fur2:'#fcd34d', belly:'#ffffff', cape:'#f59e0b', suit:'#451a03', trim:'#fef08a', acc:'#fde047', eye:'#fde047', eye2:'#f59e0b', wpn:'divine_staff', expr:'divine_star', concept:'세상의 시작을 품은 최상위 신화 등급 창세 신성 고양이', guide:'별빛·성운 눈동자 · 신성한 황금 오라 · 태양·초승달 왕관 · 성운 문양 천의' },
-      { id:'thunder_punish_nyang', name:'천벌냥', tier:'mythic', fur:'#27303f', fur2:'#0f172a', belly:'#64748b', cape:'#b91c1c', suit:'#0f172a', trim:'#facc15', acc:'#fde047', eye:'#fde047', eye2:'#f59e0b', wpn:'thunder_club', expr:'thunder_fury', concept:'등 뒤 뇌신 북 5개와 번개를 휘감고 천벌을 내리는 뇌신 대장군 고양이', guide:'전격 번뜩이는 황금 포효 눈 · 뇌신 북 5개 · 황금 뿔 투구 · 번개 철퇴·아크' },
-      { id:'dimension_nyang', name:'차원이동냥', tier:'mythic', fur:'#1e1b4b', fur2:'#0c0a26', belly:'#3730a3', cape:'#6d28d9', suit:'#09081a', trim:'#f472b6', acc:'#38bdf8', eye:'#e879f9', eye2:'#38bdf8', wpn:'cosmos_orb', expr:'cosmic_gaze', concept:'시공간을 찢고 차원 균열 너머에서 등장하는 우주 망토 고양이', guide:'은하수 반짝이는 초월 눈 · 보라·적색 차원 균열 · 별자리 우주 망토 · 행성 링' },
-    ];
-    const getCat = (id) => CATS.find(c => c.id === id) || CATS[0];
-
-    /* ============================================================================
-       냥냥기사단급 고디테일 2D 고양이 영웅 일러스트 엔진 (160x160 viewBox)
-       - 졸라맨·도장찍기 완전 탈피: 25종 전원 고유 눈매·눈썹·입·수염·볼털·귀솜털
-       - 2.5등신 영웅 고양이 프로포션: 풍성한 꼬리 + 튼튼한 고양이 다리/부츠 + 귀엽고 역동적인 앞발
-       - 3톤 셀 셰이딩 + 금속/보석 하이라이트 + 선명한 2D 잉크 외곽선
-       - assets/images/cats/<id>.jpg|.png 실사 2D 일러스트가 있으면 자동 우선 로드!
-       ============================================================================ */
-    let _svgUid = 0;
-
-    function nyangKnightSvg(catObj, size = 156, headshot = false) {
-      const c = typeof catObj === 'string' ? getCat(catObj) : catObj;
-      const id = c.id;
-      const u = `ny${++_svgUid}_`;
-      const crouch = id === 'timid_nyang';
-      const dy = crouch ? 14 : 0;
-      const vb = headshot ? '18 6 124 114' : '0 0 160 160';
-
-      // 공통 그라데이션 & 광택 정의
-      const defs = `<defs>
-        <linearGradient id="${u}fur" x1="0" y1="0" x2="0.2" y2="1">
-          <stop offset="0%" stop-color="${c.fur}"/>
-          <stop offset="72%" stop-color="${c.fur}"/>
-          <stop offset="100%" stop-color="${c.fur2}"/>
-        </linearGradient>
-        <linearGradient id="${u}suit" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${c.suit}"/>
-          <stop offset="100%" stop-color="#0b0f1c"/>
-        </linearGradient>
-        <linearGradient id="${u}cape" x1="0" y1="0" x2="0.6" y2="1">
-          <stop offset="0%" stop-color="${c.cape}"/>
-          <stop offset="100%" stop-color="#111827"/>
-        </linearGradient>
-        <linearGradient id="${u}eye" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${c.eye2}"/>
-          <stop offset="55%" stop-color="${c.eye}"/>
-          <stop offset="100%" stop-color="#ffffff"/>
-        </linearGradient>
-        <linearGradient id="${u}blade" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#f8fafc"/>
-          <stop offset="48%" stop-color="#cbd5e1"/>
-          <stop offset="52%" stop-color="#64748b"/>
-          <stop offset="100%" stop-color="#334155"/>
-        </linearGradient>
-        <linearGradient id="${u}gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#fef08a"/>
-          <stop offset="50%" stop-color="#facc15"/>
-          <stop offset="100%" stop-color="#b45309"/>
-        </linearGradient>
-        <radialGradient id="${u}cosmos" cx="50%" cy="45%" r="60%">
-          <stop offset="0%" stop-color="#7c3aed"/>
-          <stop offset="55%" stop-color="#1e1b4b"/>
-          <stop offset="100%" stop-color="#090717"/>
-        </radialGradient>
-      </defs>`;
-
-      // 1) 등 뒤 이펙트 & 날개 & 망토 레이어
-      let backLayer = '';
-      if (id === 'primordial_nyang') {
-        backLayer += `
-          <circle cx="80" cy="76" r="68" fill="rgba(254,240,138,0.26)"/>
-          <circle cx="80" cy="76" r="58" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-dasharray="10 6"/>
-          <circle cx="80" cy="76" r="48" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.8"/>
-          <path d="M12 102 Q42 52 80 76 Q118 100 148 56" fill="none" stroke="url(#${u}gold)" stroke-width="9" stroke-linecap="round" opacity="0.9"/>
-          <path d="M12 102 Q42 52 80 76 Q118 100 148 56" fill="none" stroke="#fffbeb" stroke-width="3" stroke-linecap="round"/>
-          <path d="M22 24 L25 32 L33 35 L25 38 L22 46 L19 38 L11 35 L19 32 Z" fill="#fff"/>
-          <path d="M136 22 L139 30 L147 33 L139 36 L136 44 L133 36 L125 33 L133 30 Z" fill="#fef08a"/>`;
-      } else if (id === 'dimension_nyang') {
-        backLayer += `
-          <polygon points="14,18 48,46 18,128 144,122 114,58 146,14 92,36" fill="url(#${u}cosmos)" stroke="#f472b6" stroke-width="4" stroke-linejoin="round"/>
-          <polygon points="24,28 52,52 30,118 132,112 106,60 134,26 90,44" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.8"/>
-          <path d="M20 82 Q80 146 140 82 L132 138 Q80 150 28 138 Z" fill="url(#${u}cosmos)" stroke="#141722" stroke-width="3.5"/>
-          <circle cx="44" cy="112" r="2.6" fill="#fde047"/><circle cx="114" cy="108" r="2.8" fill="#fff"/><circle cx="80" cy="126" r="2.2" fill="#38bdf8"/>
-          <line x1="44" y1="112" x2="80" y2="126" stroke="#c084fc" stroke-width="1.2" opacity="0.7"/>
-          <line x1="80" y1="126" x2="114" y2="108" stroke="#c084fc" stroke-width="1.2" opacity="0.7"/>
-          <ellipse cx="132" cy="34" rx="16" ry="5.5" fill="none" stroke="#38bdf8" stroke-width="3" transform="rotate(-22 132 34)"/>
-          <circle cx="132" cy="34" r="6" fill="#f472b6" stroke="#141722" stroke-width="2"/>`;
-      } else if (id === 'thunder_punish_nyang') {
-        const drums = [[22,52],[42,22],[80,14],[118,22],[138,52]];
-        backLayer += `
-          <circle cx="80" cy="66" r="56" fill="none" stroke="#facc15" stroke-width="3.5"/>
-          ${drums.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#b91c1c" stroke="#141722" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6.5" fill="#fef08a" stroke="#78350f" stroke-width="1.5"/><path d="M${x-2} ${y-2} Q${x+3} ${y} ${x} ${y+3}" stroke="#141722" stroke-width="2" fill="none"/>`).join('')}
-          <polyline points="8,88 26,70 20,92 38,76" fill="none" stroke="#fef08a" stroke-width="4" stroke-linejoin="round"/>
-          <polyline points="150,74 132,90 140,104 122,118" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linejoin="round"/>`;
-      } else if (id === 'chrono_nyang') {
-        backLayer += `
-          <circle cx="80" cy="76" r="58" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="4.5"/>
-          <circle cx="80" cy="76" r="46" fill="none" stroke="url(#${u}gold)" stroke-width="3" stroke-dasharray="6 6"/>
-          <line x1="80" y1="76" x2="80" y2="24" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="80" y1="76" x2="122" y2="62" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
-          <circle cx="80" cy="76" r="6" fill="#fde047" stroke="#141722" stroke-width="2"/>`;
-      } else if (id === 'phoenix_nyang') {
-        backLayer += `
-          <path d="M58 92 C14 48 6 72 18 96 C8 106 24 122 56 106 Z" fill="#dc2626" stroke="#141722" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M56 94 C24 64 20 82 28 98 C24 106 36 112 56 102 Z" fill="#f97316"/>
-          <path d="M54 96 C34 78 32 90 42 102 Z" fill="#fde047"/>
-          <path d="M102 92 C146 48 154 72 142 96 C152 106 136 122 104 106 Z" fill="#dc2626" stroke="#141722" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M104 94 C136 64 140 82 132 98 C136 106 124 112 104 102 Z" fill="#f97316"/>
-          <path d="M106 96 C126 78 128 90 118 102 Z" fill="#fde047"/>`;
-      } else if (id === 'angel_nyang') {
-        backLayer += `
-          <path d="M58 94 C16 56 10 88 26 102 C18 112 34 122 58 108 Z" fill="#ffffff" stroke="#141722" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M56 96 C28 74 26 94 46 104" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M102 94 C144 56 150 88 134 102 C142 112 126 122 102 108 Z" fill="#ffffff" stroke="#141722" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M104 96 C132 74 134 94 114 104" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>`;
-      } else if (id === 'devil_nyang') {
-        backLayer += `
-          <path d="M58 94 L12 56 L22 92 L34 86 L42 102 L58 104 Z" fill="#4c1d95" stroke="#141722" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M102 94 L148 56 L138 92 L126 86 L118 102 L102 104 Z" fill="#4c1d95" stroke="#141722" stroke-width="3.5" stroke-linejoin="round"/>`;
-      } else if (id === 'dracula_nyang') {
-        backLayer += `
-          <path d="M26 52 L42 138 L118 138 L134 52 L102 76 L80 68 L58 76 Z" fill="#111827" stroke="#141722" stroke-width="3.8" stroke-linejoin="round"/>
-          <path d="M34 58 L48 130 L112 130 L126 58 L100 80 L80 74 L60 80 Z" fill="#991b1b"/>
-          <path d="M18 32 Q26 24 30 32 Q34 24 42 32 L30 38 Z" fill="#141722"/>
-          <path d="M122 24 Q128 18 132 24 Q136 18 142 24 L132 30 Z" fill="#141722"/>`;
-      } else if (id === 'white_tiger_nyang') {
-        backLayer += `
-          <circle cx="80" cy="86" r="54" fill="rgba(56,189,248,0.18)"/>
-          <path d="M22 108 Q16 74 42 56" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
-          <path d="M138 108 Q144 74 118 56" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" opacity="0.75"/>`;
-      } else if (id === 'thief_nyang') {
-        backLayer += `
-          <g transform="translate(114,96)">
-            <ellipse cx="0" cy="0" rx="26" ry="24" fill="#15803d" stroke="#141722" stroke-width="3.5"/>
-            <path d="M-12 -8 Q-4 -16 4 -8 M-8 8 Q0 0 10 8" fill="none" stroke="#86efac" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="-6" cy="-22" r="7" fill="url(#${u}gold)" stroke="#141722" stroke-width="2.5"/>
-            <rect x="-8" y="-24" width="4" height="4" fill="#78350f"/>
-            <circle cx="8" cy="-19" r="6" fill="url(#${u}gold)" stroke="#141722" stroke-width="2.5"/>
-          </g>`;
-      }
-
-      // 풍성한 고양이 꼬리 (25종 캐릭터별 개성 꼬리!)
-      let tailLayer = '';
-      if (!headshot) {
-        if (id === 'devil_nyang') {
-          tailLayer = `<path d="M52 126 Q18 122 22 96" fill="none" stroke="#4c1d95" stroke-width="6.5" stroke-linecap="round"/><path d="M52 126 Q18 122 22 96" fill="none" stroke="#141722" stroke-width="2.2" stroke-linecap="round"/><polygon points="22,86 14,100 30,98" fill="#ef4444" stroke="#141722" stroke-width="2.5"/>`;
-        } else if (crouch) {
-          tailLayer = `<path d="M56 134 Q36 138 42 124" fill="none" stroke="#141722" stroke-width="11" stroke-linecap="round"/><path d="M56 134 Q36 138 42 124" fill="none" stroke="${c.fur}" stroke-width="6" stroke-linecap="round"/>`;
-        } else {
-          const tailCol = id === 'phoenix_nyang' ? '#f97316' : (id === 'dimension_nyang' ? '#4c1d95' : c.fur);
-          tailLayer = `
-            <path d="M54 124 C24 128 16 102 28 88 C36 80 42 94 34 104 C28 112 38 118 56 116" fill="none" stroke="#141722" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M54 124 C24 128 16 102 28 88 C36 80 42 94 34 104 C28 112 38 118 56 116" fill="none" stroke="${tailCol}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="28" cy="89" r="4" fill="${c.belly}"/>`;
-        }
-      }
-
-      // 휘날리는 망토 / 머플러 끝자락
-      const capeLayer = (!headshot && !['dracula_nyang','dimension_nyang','timid_nyang'].includes(id)) ? `
-        <path d="M52 ${92+dy} Q26 ${108+dy} 18 ${128+dy} Q38 ${134+dy} 56 ${122+dy} Z" fill="url(#${u}cape)" stroke="#141722" stroke-width="3.4" stroke-linejoin="round"/>
-        <path d="M108 ${92+dy} Q128 ${106+dy} 136 ${124+dy} Q118 ${130+dy} 104 ${118+dy} Z" fill="url(#${u}cape)" stroke="#141722" stroke-width="3.4" stroke-linejoin="round"/>` : '';
-
-      // 2) 튼튼한 고양이 다리 & 발바닥 부츠 (졸라맨 발 완전 삭제!)
-      const legsLayer = !headshot ? (crouch ? `
-        <ellipse cx="64" cy="140" rx="14" ry="8" fill="${c.fur}" stroke="#141722" stroke-width="3.2"/>
-        <ellipse cx="96" cy="140" rx="14" ry="8" fill="${c.fur}" stroke="#141722" stroke-width="3.2"/>
-        <line x1="60" y1="142" x2="60" y2="146" stroke="#141722" stroke-width="2"/><line x1="66" y1="142" x2="66" y2="146" stroke="#141722" stroke-width="2"/>
-        <line x1="94" y1="142" x2="94" y2="146" stroke="#141722" stroke-width="2"/><line x1="100" y1="142" x2="100" y2="146" stroke="#141722" stroke-width="2"/>` : `
-        <!-- 왼쪽 다리 & 고양이 발 -->
-        <path d="M58 124 L52 142 Q50 148 58 148 L70 148 Q75 148 74 140 L72 124 Z" fill="${c.suit}" stroke="#141722" stroke-width="3.4" stroke-linejoin="round"/>
-        <ellipse cx="60" cy="146" rx="11" ry="6.5" fill="${c.belly}" stroke="#141722" stroke-width="3"/>
-        <line x1="56" y1="145" x2="56" y2="150" stroke="#141722" stroke-width="2"/><line x1="62" y1="145" x2="62" y2="150" stroke="#141722" stroke-width="2"/>
-        <!-- 오른쪽 다리 & 고양이 발 -->
-        <path d="M88 124 L86 140 Q85 148 92 148 L104 148 Q110 148 108 142 L102 124 Z" fill="${c.suit}" stroke="#141722" stroke-width="3.4" stroke-linejoin="round"/>
-        <ellipse cx="100" cy="146" rx="11" ry="6.5" fill="${c.belly}" stroke="#141722" stroke-width="3"/>
-        <line x1="98" y1="145" x2="98" y2="150" stroke="#141722" stroke-width="2"/><line x1="104" y1="145" x2="104" y2="150" stroke="#141722" stroke-width="2"/>`) : '';
-
-      // 3) 입체 의상·갑옷 몸통 (견갑, 도포 깃, 허리띠, 발바닥 버클!)
-      const hasArmor = ['guardian_nyang','white_tiger_nyang','thunder_punish_nyang','ninja_nyang','primordial_nyang'].includes(id);
-      const bodyLayer = `
-        <path d="M48 ${90+dy} Q80 ${84+dy} 112 ${90+dy} L116 ${crouch?136:132} Q80 ${crouch?142:138} 44 ${crouch?136:132} Z" fill="url(#${u}suit)" stroke="#141722" stroke-width="3.6" stroke-linejoin="round"/>
-        <!-- 앞섶 V자 여밈 / 흉갑 -->
-        <path d="M62 ${90+dy} L80 ${112+dy} L98 ${90+dy}" fill="${id==='foodie_nyang'?'#fde047':c.belly}" stroke="#141722" stroke-width="3" stroke-linejoin="round"/>
-        <!-- 허리띠 & 발바닥 황금 버클 -->
-        <rect x="46" y="${110+dy}" width="68" height="10" rx="4" fill="${c.acc}" stroke="#141722" stroke-width="2.8"/>
-        <rect x="72" y="${108+dy}" width="16" height="14" rx="4" fill="url(#${u}gold)" stroke="#141722" stroke-width="2.6"/>
-        <circle cx="80" cy="${115+dy}" r="2.8" fill="#78350f"/>
-        <!-- 앞자락 치맛단 -->
-        <path d="M68 ${120+dy} L80 ${134+dy} L92 ${120+dy} Z" fill="${c.cape}" stroke="${c.trim}" stroke-width="2.4" stroke-linejoin="round"/>
-        ${hasArmor ? `
-          <!-- 영웅 견갑 (어깨 갑옷) -->
-          <path d="M38 ${94+dy} Q46 ${80+dy} 60 ${90+dy} L54 ${104+dy} Q42 ${104+dy} 38 ${94+dy} Z" fill="url(#${u}gold)" stroke="#141722" stroke-width="3"/>
-          <path d="M122 ${94+dy} Q114 ${80+dy} 100 ${90+dy} L106 ${104+dy} Q118 ${104+dy} 122 ${94+dy} Z" fill="url(#${u}gold)" stroke="#141722" stroke-width="3"/>` : ''}
-        <!-- 목 머플러 / 염주 / 넥리본 -->
-        ${id === 'arcane_nyang' ? [60,68,76,84,92,100].map(x=>`<circle cx="${x}" cy="${92+dy + Math.abs(x-80)*0.12}" r="4.5" fill="#dc2626" stroke="#141722" stroke-width="2"/>`).join('') :
-          id === 'sphinx_nyang' ? `<path d="M54 90 Q80 108 106 90 L102 102 Q80 118 58 102 Z" fill="url(#${u}gold)" stroke="#141722" stroke-width="2.5"/>` :
-          `<path d="M52 ${88+dy} Q80 ${98+dy} 108 ${88+dy} L104 ${98+dy} Q80 ${108+dy} 56 ${98+dy} Z" fill="${c.acc}" stroke="#141722" stroke-width="2.8"/>`}`;
-
-      // 4) 복슬복슬한 귀 + 볼털이 살아있는 고양이 두상!
-      let ears = '';
-      if (id === 'doggy_nyang') {
-        ears = `
-          <path d="M40 48 Q16 54 20 88 Q28 96 42 78 Z" fill="#92400e" stroke="#141722" stroke-width="3.6" stroke-linejoin="round"/>
-          <path d="M120 48 Q144 54 140 88 Q132 96 118 78 Z" fill="#92400e" stroke="#141722" stroke-width="3.6" stroke-linejoin="round"/>`;
-      } else {
-        const earTop = crouch ? 8 + dy : (id === 'sphinx_nyang' ? 6 : 16);
-        const earOut = id === 'sphinx_nyang' ? 24 : 32;
-        const notch = id === 'alley_nyang' ? `L44 ${earTop+12} L38 ${earTop+16}` : '';
-        ears = `
-          <!-- 왼쪽 귀 + 귀 솜털 -->
-          <path d="M42 ${54+dy} L${earOut} ${earTop} ${notch} Q48 ${earTop+2} 66 ${36+dy} Z" fill="url(#${u}fur)" stroke="#141722" stroke-width="3.6" stroke-linejoin="round"/>
-          <path d="M46 ${50+dy} L${earOut+8} ${earTop+10} L60 ${39+dy} Z" fill="#fda4af"/>
-          <path d="M44 ${48+dy} L50 ${42+dy} L48 ${48+dy} L55 ${44+dy}" fill="none" stroke="${c.belly}" stroke-width="3.2" stroke-linecap="round"/>
-          <!-- 오른쪽 귀 + 귀 솜털 -->
-          <path d="M118 ${54+dy} L${160-earOut} ${earTop} Q112 ${earTop+2} 94 ${36+dy} Z" fill="url(#${u}fur)" stroke="#141722" stroke-width="3.6" stroke-linejoin="round"/>
-          <path d="M114 ${50+dy} L${152-earOut} ${earTop+10} L100 ${39+dy} Z" fill="#fda4af"/>
-          <path d="M116 ${48+dy} L110 ${42+dy} L112 ${48+dy} L105 ${44+dy}" fill="none" stroke="${c.belly}" stroke-width="3.2" stroke-linecap="round"/>`;
-      }
-
-      // 복슬복슬 볼털이 삐죽 나온 유기적 고양이 얼굴 실루엣 (네모 박스 탈피!)
-      const headPath = `M42 ${44+dy} C48 ${28+dy} 112 ${28+dy} 118 ${44+dy} C124 ${54+dy} 126 ${60+dy} 131 ${66+dy} L123 ${71+dy} L129 ${78+dy} C122 ${86+dy} 106 ${94+dy} 80 ${94+dy} C54 ${94+dy} 38 ${86+dy} 31 ${78+dy} L37 ${71+dy} L29 ${66+dy} C34 ${60+dy} 36 ${54+dy} 42 ${44+dy} Z`;
-
-      // 고양이 품종별 고유 털 패턴
-      let furPattern = '';
-      if (['ninja_nyang','alley_nyang','pirate_nyang'].includes(id)) {
-        furPattern = `
-          <path d="M72 ${33+dy} L74 ${44+dy} M80 ${32+dy} L80 ${46+dy} M88 ${33+dy} L86 ${44+dy}" stroke="${c.fur2}" stroke-width="4" stroke-linecap="round"/>
-          <path d="M35 ${64+dy} L48 ${66+dy} M36 ${72+dy} L47 ${72+dy} M125 ${64+dy} L112 ${66+dy} M124 ${72+dy} L113 ${72+dy}" stroke="${c.fur2}" stroke-width="3.6" stroke-linecap="round"/>`;
-      } else if (id === 'white_tiger_nyang') {
-        furPattern = `
-          <path d="M68 35 H92 M80 35 V47 M71 41 H89 M68 47 H92" stroke="#141722" stroke-width="3.4" stroke-linecap="round"/>
-          <path d="M34 62 L50 66 M34 72 L48 73 M126 62 L110 66 M126 72 L112 73" stroke="#141722" stroke-width="4.2" stroke-linecap="round"/>`;
-      } else if (id === 'foodie_nyang') {
-        furPattern = `<path d="M40 46 Q56 34 68 46 Q58 58 40 54 Z" fill="#b45309" opacity="0.85"/><path d="M96 38 Q114 40 120 56 Q104 58 96 46 Z" fill="#451a03" opacity="0.75"/>`;
-      } else if (id === 'swift_nyang') {
-        furPattern = `<path d="M38 66 Q58 56 80 68 Q102 56 122 66 L118 82 Q80 94 42 82 Z" fill="#ffffff"/>`;
-      } else if (id === 'arcane_nyang') {
-        furPattern = `<ellipse cx="80" cy="64" rx="28" ry="18" fill="#5d3a21" opacity="0.88"/>`;
-      } else if (id === 'dimension_nyang') {
-        furPattern = `<circle cx="48" cy="48" r="1.8" fill="#fde047"/><circle cx="112" cy="46" r="2" fill="#38bdf8"/><circle cx="106" cy="76" r="1.5" fill="#f472b6"/><circle cx="52" cy="76" r="1.6" fill="#fff"/>`;
-      }
-
-      const headLayer = `
-        ${ears}
-        <path d="${headPath}" fill="url(#${u}fur)" stroke="#141722" stroke-width="3.6" stroke-linejoin="round"/>
-        <!-- 입체 하관 밝은 털 배색 -->
-        ${id !== 'arcane_nyang' && id !== 'shadow_nyang' && id !== 'dimension_nyang' ? `
-          <path d="M40 ${68+dy} Q60 ${56+dy} 80 ${64+dy} Q100 ${56+dy} 120 ${68+dy} C116 ${84+dy} 102 ${92+dy} 80 ${92+dy} C58 ${92+dy} 44 ${84+dy} 40 ${68+dy} Z" fill="${c.belly}" opacity="0.92"/>` : ''}
-        ${furPattern}
-        <path d="${headPath}" fill="none" stroke="#141722" stroke-width="3.6" stroke-linejoin="round"/>`;
-
-      // 5) 25종 캐릭터 완전 차별화 표정 엔진 (눈매 + 홍채 그라데이션 + 눈썹 + 코 + 입 + 수염 + 볼터치!)
-      function makeAnimeEye(cx, cy, style, colGrad, slit = false, star = false) {
-        if (style === 'fierce') {
-          return `
-            <path d="M${cx-12} ${cy-4} Q${cx} ${cy-10} ${cx+12} ${cy-2} Q${cx+10} ${cy+10} ${cx} ${cy+10} Q${cx-10} ${cy+10} ${cx-12} ${cy-4} Z" fill="#ffffff" stroke="#141722" stroke-width="2.6"/>
-            <ellipse cx="${cx}" cy="${cy+1}" rx="6.8" ry="8" fill="url(#${colGrad})"/>
-            <ellipse cx="${cx}" cy="${cy+1}" rx="${slit?2.2:3.6}" ry="${slit?6.8:4.8}" fill="#141722"/>
-            <circle cx="${cx-2.5}" cy="${cy-2.5}" r="2.6" fill="#ffffff"/><circle cx="${cx+2.5}" cy="${cy+3.5}" r="1.3" fill="#ffffff"/>
-            <path d="M${cx-13} ${cy-5} Q${cx} ${cy-11} ${cx+13} ${cy-2}" fill="none" stroke="#141722" stroke-width="3.8" stroke-linecap="round"/>`;
-        } else if (style === 'big_cute') {
-          return `
-            <ellipse cx="${cx}" cy="${cy}" rx="10.5" ry="11.5" fill="#ffffff" stroke="#141722" stroke-width="2.6"/>
-            <ellipse cx="${cx}" cy="${cy+1}" rx="7.8" ry="9" fill="url(#${colGrad})"/>
-            <circle cx="${cx}" cy="${cy+1.5}" r="4.4" fill="#141722"/>
-            <circle cx="${cx-3}" cy="${cy-3}" r="3.2" fill="#ffffff"/><circle cx="${cx+3}" cy="${cy+4}" r="1.6" fill="#ffffff"/>
-            ${star ? `<path d="M${cx} ${cy-4} L${cx+1.5} ${cy-1} L${cx+4.5} ${cy} L${cx+1.5} ${cy+1} L${cx} ${cy+4} L${cx-1.5} ${cy+1} L${cx-4.5} ${cy} L${cx-1.5} ${cy-1} Z" fill="#fef08a"/>` : ''}
-            <path d="M${cx-11} ${cy-4} Q${cx} ${cy-13} ${cx+11} ${cy-4}" fill="none" stroke="#141722" stroke-width="3.4" stroke-linecap="round"/>`;
-        } else if (style === 'half_cool') {
-          return `
-            <path d="M${cx-12} ${cy-2} L${cx+12} ${cy-2} Q${cx+10} ${cy+9} ${cx} ${cy+9} Q${cx-10} ${cy+9} ${cx-12} ${cy-2} Z" fill="#ffffff" stroke="#141722" stroke-width="2.5"/>
-            <ellipse cx="${cx}" cy="${cy+2.5}" rx="6.2" ry="6" fill="url(#${colGrad})"/>
-            <circle cx="${cx}" cy="${cy+2.5}" r="${slit?2:3.2}" fill="#141722"/>
-            <circle cx="${cx-2}" cy="${cy+0.5}" r="2" fill="#ffffff"/>
-            <line x1="${cx-13}" y1="${cy-2}" x2="${cx+13}" y2="${cy-2}" stroke="#141722" stroke-width="4" stroke-linecap="round"/>`;
-        } else if (style === 'sharp_slit') {
-          return `
-            <polygon points="${cx-13},${cy-4} ${cx+12},${cy+1} ${cx+8},${cy+8} ${cx-9},${cy+6}" fill="url(#${colGrad})" stroke="#141722" stroke-width="2.6" stroke-linejoin="round"/>
-            <ellipse cx="${cx}" cy="${cy+2}" rx="2" ry="5" fill="#141722"/>
-            <circle cx="${cx-3}" cy="${cy}" r="1.8" fill="#ffffff"/>`;
-        }
-        return '';
-      }
-
-      const nose = `<polygon points="76,${69+dy} 84,${69+dy} 80,${74+dy}" fill="#fb7185" stroke="#141722" stroke-width="1.8" stroke-linejoin="round"/>`;
-      let faceLayer = '';
-
-      switch (c.expr) {
-        case 'heroic_grin': // 닌자냥: 굵은 전사 눈썹 + 큰 에메랄드 눈 + 송곳니 환한 미소
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'big_cute', `${u}eye`)}
-            ${makeAnimeEye(100, 61, 'big_cute', `${u}eye`)}
-            <path d="M46 47 Q58 43 72 52 L68 56 Q56 50 45 53 Z" fill="#9a3412" stroke="#141722" stroke-width="2.2"/>
-            <path d="M114 47 Q102 43 88 52 L92 56 Q104 50 115 53 Z" fill="#9a3412" stroke="#141722" stroke-width="2.2"/>
-            ${nose}
-            <path d="M70 76 Q80 90 90 76 Q80 78 70 76 Z" fill="#be123c" stroke="#141722" stroke-width="2.4"/>
-            <ellipse cx="80" cy="83" rx="5.5" ry="3.5" fill="#fb7185"/>
-            <polygon points="73,77 76,82 78,77" fill="#fff"/><polygon points="82,77 84,82 87,77" fill="#fff"/>`;
-          break;
-        case 'cocky_smirk': // 골목냥: 치켜올린 터프 눈썹 + 한쪽 썩소 + 콧등 반창고
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'fierce', `${u}eye`)}
-            ${makeAnimeEye(100, 61, 'half_cool', `${u}eye`)}
-            <path d="M46 50 Q58 45 71 53" fill="none" stroke="#141722" stroke-width="4.2" stroke-linecap="round"/>
-            <path d="M89 49 Q102 42 114 48" fill="none" stroke="#141722" stroke-width="4.2" stroke-linecap="round"/>
-            ${nose}
-            <path d="M70 79 Q82 83 94 74" fill="none" stroke="#141722" stroke-width="3.2" stroke-linecap="round"/>
-            <polygon points="87,77 90,82 92,75" fill="#fff" stroke="#141722" stroke-width="1.4"/>
-            <rect x="65" y="62" width="30" height="9" rx="3" fill="#ffffff" stroke="#141722" stroke-width="2.4" transform="rotate(-7 80 66)"/>
-            <line x1="76" y1="63" x2="76" y2="70" stroke="#cbd5e1" stroke-width="2"/><line x1="84" y1="63" x2="84" y2="70" stroke="#cbd5e1" stroke-width="2"/>`;
-          break;
-        case 'sharp_focus': // 날쌘냥: 매서운 스피드 눈매 + 굳게 다문 입
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'sharp_slit', `${u}eye`)}
-            <g transform="translate(160,0) scale(-1,1)">${makeAnimeEye(60, 61, 'sharp_slit', `${u}eye`)}</g>
-            <path d="M46 49 L72 56 M114 49 L88 56" stroke="#141722" stroke-width="4" stroke-linecap="round"/>
-            ${nose}
-            <path d="M72 79 Q80 76 88 79" fill="none" stroke="#141722" stroke-width="3" stroke-linecap="round"/>`;
-          break;
-        case 'happy_eat': // 먹보냥: 행복한 초승달 눈웃음 + 발그레 볼 + 입가 밥풀
-          faceLayer = `
-            <path d="M48 63 Q60 49 72 63" fill="none" stroke="#141722" stroke-width="4.4" stroke-linecap="round"/>
-            <path d="M88 63 Q100 49 112 63" fill="none" stroke="#141722" stroke-width="4.4" stroke-linecap="round"/>
-            <path d="M52 48 Q60 44 68 48 M92 48 Q100 44 108 48" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
-            <ellipse cx="47" cy="72" rx="7" ry="4.5" fill="#fb7185" opacity="0.55"/>
-            <ellipse cx="113" cy="72" rx="7" ry="4.5" fill="#fb7185" opacity="0.55"/>
-            ${nose}
-            <path d="M68 77 Q74 84 80 77 Q86 84 92 77" fill="none" stroke="#141722" stroke-width="3.2" stroke-linecap="round"/>
-            <ellipse cx="94" cy="80" rx="3.2" ry="2" fill="#ffffff" stroke="#141722" stroke-width="1.6" transform="rotate(20 94 80)"/>`;
-          break;
-        case 'timid_shut': // 쫄보냥: 꼭 감은 >< 눈 + 팔자 걱정 눈썹 + 떨리는 입 + 큰 식은땀
-          faceLayer = `
-            <polyline points="48,${56+dy} 66,${63+dy} 48,${70+dy}" fill="none" stroke="#141722" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <polyline points="112,${56+dy} 94,${63+dy} 112,${70+dy}" fill="none" stroke="#141722" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M48 ${49+dy} Q58 ${48+dy} 68 ${43+dy}" fill="none" stroke="#78716c" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M112 ${49+dy} Q102 ${48+dy} 92 ${43+dy}" fill="none" stroke="#78716c" stroke-width="3.2" stroke-linecap="round"/>
-            ${nose}
-            <path d="M70 ${80+dy} Q75 ${76+dy} 80 ${80+dy} Q85 ${76+dy} 90 ${80+dy}" fill="none" stroke="#141722" stroke-width="3" stroke-linecap="round"/>
-            <path d="M126 ${36+dy} Q136 ${50+dy} 126 ${56+dy} Q116 ${50+dy} 126 ${36+dy} Z" fill="#38bdf8" stroke="#141722" stroke-width="2.6"/>
-            <circle cx="123" cy="${49+dy}" r="2" fill="#ffffff"/>`;
-          break;
-        case 'noble_stern': // 암행냥: 이순신·세종대왕 냥이풍 근엄한 눈썹 + 금빛 눈 + 짧은 턱수염 털!
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'fierce', `${u}eye`)}
-            ${makeAnimeEye(100, 61, 'fierce', `${u}eye`)}
-            <path d="M44 48 Q58 44 73 53 L70 57 Q56 51 44 54 Z" fill="#475569" stroke="#141722" stroke-width="2.2"/>
-            <path d="M116 48 Q102 44 87 53 L90 57 Q104 51 116 54 Z" fill="#475569" stroke="#141722" stroke-width="2.2"/>
-            ${nose}
-            <path d="M72 78 Q80 75 88 78" fill="none" stroke="#141722" stroke-width="3" stroke-linecap="round"/>
-            <path d="M72 84 Q80 98 88 84 Q80 88 72 84 Z" fill="#cbd5e1" stroke="#141722" stroke-width="2.4"/>`;
-          break;
-        case 'mummy_peek': // 미라냥: 붕대 틈새 짝눈 황금 발광 눈
-          faceLayer = `
-            <path d="M36 52 L124 58 L122 72 L38 68 Z" fill="#1c1917"/>
-            <circle cx="60" cy="62" r="8" fill="#fde047" stroke="#141722" stroke-width="2"/>
-            <circle cx="60" cy="62" r="3" fill="#141722"/><circle cx="58" cy="59" r="2" fill="#fff"/>
-            <ellipse cx="100" cy="63" rx="8" ry="4.5" fill="#fde047" stroke="#141722" stroke-width="2"/>
-            <circle cx="100" cy="63" r="2.2" fill="#141722"/>
-            <path d="M34 45 L126 52 M36 74 L124 68 M40 84 L120 80" stroke="#a89f91" stroke-width="6" stroke-linecap="round"/>
-            <path d="M34 45 L126 52 M36 74 L124 68" stroke="#141722" stroke-width="1.6"/>`;
-          break;
-        case 'sly_bandit': // 도둑냥: 검은 안대 + 능글맞은 라임색 반눈 + 치켜올린 눈썹
-          faceLayer = `
-            <path d="M38 52 Q80 46 122 52 L118 70 Q98 73 80 65 Q62 73 42 70 Z" fill="#0f172a" stroke="#141722" stroke-width="2.8"/>
-            ${makeAnimeEye(60, 61, 'half_cool', `${u}eye`, true)}
-            ${makeAnimeEye(100, 61, 'half_cool', `${u}eye`, true)}
-            <path d="M46 47 L72 52 M88 49 Q102 42 115 47" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
-            ${nose}
-            <path d="M70 79 Q82 85 95 75" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>`;
-          break;
-        case 'puppy_joy': // 개냥이: 초롱초롱 별빛 눈 + 둥근 순한 눈썹 + 내민 분홍 혀
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'big_cute', `${u}eye`, false, true)}
-            ${makeAnimeEye(100, 61, 'big_cute', `${u}eye`, false, true)}
-            <path d="M50 46 Q60 41 69 46 M91 46 Q100 41 110 46" fill="none" stroke="#78350f" stroke-width="3.2" stroke-linecap="round"/>
-            <ellipse cx="46" cy="72" rx="6" ry="3.8" fill="#fb7185" opacity="0.5"/>
-            <ellipse cx="114" cy="72" rx="6" ry="3.8" fill="#fb7185" opacity="0.5"/>
-            ${nose}
-            <path d="M69 75 Q74 82 80 76 Q86 82 91 75" fill="none" stroke="#141722" stroke-width="3" stroke-linecap="round"/>
-            <path d="M74 79 Q80 94 86 79 Z" fill="#f472b6" stroke="#141722" stroke-width="2.4"/>
-            <line x1="80" y1="80" x2="80" y2="87" stroke="#be185d" stroke-width="1.6"/>`;
-          break;
-        case 'pirate_roar': // 해적냥: 왼쪽 검은 안대 + 호탕한 금빛 외눈 + 송곳니 호쾌 웃음
-          faceLayer = `
-            ${makeAnimeEye(100, 61, 'fierce', `${u}eye`)}
-            <line x1="36" y1="45" x2="114" y2="74" stroke="#141722" stroke-width="4.5"/>
-            <ellipse cx="60" cy="61" rx="13" ry="11" fill="#141722" stroke="#475569" stroke-width="2"/>
-            <path d="M88 51 Q102 44 116 50" fill="none" stroke="#7c2d12" stroke-width="4.5" stroke-linecap="round"/>
-            ${nose}
-            <path d="M67 76 Q80 91 95 75 Q80 78 67 76 Z" fill="#991b1b" stroke="#141722" stroke-width="2.6"/>
-            <polygon points="71,77 74,83 77,77" fill="#fff"/><polygon points="85,77 88,83 91,77" fill="#fff"/>`;
-          break;
-        case 'assassin_glare': // 그림자냥: 날카로운 발광 진홍 눈 + 닌자 하관 복면 마스크
-          faceLayer = `
-            ${makeAnimeEye(60, 59, 'sharp_slit', `${u}eye`)}
-            <g transform="translate(160,0) scale(-1,1)">${makeAnimeEye(60, 59, 'sharp_slit', `${u}eye`)}</g>
-            <path d="M38 69 Q80 62 122 69 L116 86 Q80 96 44 86 Z" fill="#1e1b4b" stroke="#c084fc" stroke-width="2.4"/>
-            <path d="M56 76 Q80 82 104 76" fill="none" stroke="#6d28d9" stroke-width="2.2"/>`;
-          break;
-        case 'cool_ronin': // 풍운냥: 여유로운 카리스마 반눈 + 입에 문 대나무 잎
-          faceLayer = `
-            ${makeAnimeEye(60, 62, 'half_cool', `${u}eye`)}
-            ${makeAnimeEye(100, 62, 'half_cool', `${u}eye`)}
-            <path d="M46 53 L72 56 M114 53 L88 56" stroke="#334155" stroke-width="3.6" stroke-linecap="round"/>
-            ${nose}
-            <path d="M72 79 Q80 81 88 77" fill="none" stroke="#141722" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M86 78 Q104 82 114 90 Q100 88 86 78 Z" fill="#22c55e" stroke="#141722" stroke-width="2"/>`;
-          break;
-        case 'mystic_serene': // 비술냥: 신비로운 사파이어 아몬드 눈 + 고요한 미소
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'big_cute', `${u}eye`, false, true)}
-            ${makeAnimeEye(100, 61, 'big_cute', `${u}eye`, false, true)}
-            <path d="M49 48 Q60 44 71 49 M89 49 Q100 44 111 48" fill="none" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
-            ${nose}
-            <path d="M73 78 Q80 82 87 78" fill="none" stroke="#fff8ee" stroke-width="2.6" stroke-linecap="round"/>`;
-          break;
-        case 'regal_eyeliner': // 스핑크스냥: 이집트 윙 아이라인 + 도도한 금빛 눈
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'half_cool', `${u}eye`, true)}
-            ${makeAnimeEye(100, 61, 'half_cool', `${u}eye`, true)}
-            <path d="M47 59 L38 55 M113 59 L122 55" stroke="#141722" stroke-width="3.6" stroke-linecap="round"/>
-            <path d="M48 50 Q60 46 72 51 M88 51 Q100 46 112 50" fill="none" stroke="#141722" stroke-width="2.8" stroke-linecap="round"/>
-            ${nose}
-            <path d="M73 79 Q80 76 87 79" fill="none" stroke="#141722" stroke-width="2.8" stroke-linecap="round"/>`;
-          break;
-        case 'brave_knight': // 수호냥: 굵은 일자 영웅 눈썹 + 용맹한 청안
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'fierce', `${u}eye`)}
-            ${makeAnimeEye(100, 61, 'fierce', `${u}eye`)}
-            <path d="M44 47 L73 53 L71 58 L44 53 Z" fill="#475569" stroke="#141722" stroke-width="2.2"/>
-            <path d="M116 47 L87 53 L89 58 L116 53 Z" fill="#475569" stroke="#141722" stroke-width="2.2"/>
-            ${nose}
-            <path d="M71 78 Q80 83 89 78" fill="none" stroke="#141722" stroke-width="3.2" stroke-linecap="round"/>`;
-          break;
-        case 'wicked_fang': // 악마냥: 세로 동공 악마 눈 + V자 악동 눈썹 + 삐죽 송곳니
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'fierce', `${u}eye`, true)}
-            ${makeAnimeEye(100, 61, 'fierce', `${u}eye`, true)}
-            <path d="M46 46 L72 55 M114 46 L88 55" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
-            ${nose}
-            <path d="M68 76 Q80 86 92 76" fill="none" stroke="#141722" stroke-width="3.2" stroke-linecap="round"/>
-            <polygon points="72,78 75,85 78,79" fill="#ffffff" stroke="#141722" stroke-width="1.6"/>
-            <polygon points="82,79 85,85 88,78" fill="#ffffff" stroke="#141722" stroke-width="1.6"/>`;
-          break;
-        case 'gentle_angel': // 천사냥: 별빛 하늘 눈 + 긴 속눈썹 + 발그레 볼 + 순수 미소
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'big_cute', `${u}eye`, false, true)}
-            ${makeAnimeEye(100, 61, 'big_cute', `${u}eye`, false, true)}
-            <path d="M48 55 L43 51 M112 55 L117 51" stroke="#141722" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M51 46 Q60 42 69 46 M91 46 Q100 42 109 46" fill="none" stroke="#93c5fd" stroke-width="2.8" stroke-linecap="round"/>
-            <ellipse cx="46" cy="72" rx="6.5" ry="4" fill="#fda4af" opacity="0.55"/>
-            <ellipse cx="114" cy="72" rx="6.5" ry="4" fill="#fda4af" opacity="0.55"/>
-            ${nose}
-            <path d="M71 77 Q75.5 82 80 77 Q84.5 82 89 77" fill="none" stroke="#141722" stroke-width="2.8" stroke-linecap="round"/>`;
-          break;
-        case 'fierce_roar': // 백호냥: 굵은 흰 호랑이 눈썹 + 포효하는 송곳니 입
-          faceLayer = `
-            ${makeAnimeEye(60, 60, 'fierce', `${u}eye`, true)}
-            ${makeAnimeEye(100, 60, 'fierce', `${u}eye`, true)}
-            <path d="M42 46 Q58 41 74 52 L70 57 Q56 49 42 52 Z" fill="#ffffff" stroke="#141722" stroke-width="2.4"/>
-            <path d="M118 46 Q102 41 86 52 L90 57 Q104 49 118 52 Z" fill="#ffffff" stroke="#141722" stroke-width="2.4"/>
-            ${nose}
-            <path d="M66 76 Q80 94 94 76 Q80 72 66 76 Z" fill="#991b1b" stroke="#141722" stroke-width="2.6"/>
-            <polygon points="70,76 73,83 76,76" fill="#fff"/><polygon points="84,76 87,83 90,76" fill="#fff"/>
-            <polygon points="72,86 75,81 78,86" fill="#fff"/><polygon points="82,86 85,81 88,86" fill="#fff"/>`;
-          break;
-        case 'odd_allure': // 환영냥: 금·보라 오드아이 + 붉은 눈꼬리 화장 + 매혹적 미소
-          faceLayer = `
-            <defs><linearGradient id="${u}eyeR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b21a8"/><stop offset="60%" stop-color="#c084fc"/><stop offset="100%" stop-color="#fff"/></linearGradient></defs>
-            ${makeAnimeEye(60, 61, 'half_cool', `${u}eye`, true)}
-            ${makeAnimeEye(100, 61, 'half_cool', `${u}eyeR`, true)}
-            <path d="M47 59 L40 55 M113 59 L120 55" stroke="#e11d48" stroke-width="3.6" stroke-linecap="round"/>
-            ${nose}
-            <path d="M72 78 Q80 84 89 77" fill="none" stroke="#be185d" stroke-width="2.8" stroke-linecap="round"/>`;
-          break;
-        case 'clever_time': // 시공냥: 시계문양 청금 눈 + 총명한 자신감 미소
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'big_cute', `${u}eye`, false, true)}
-            ${makeAnimeEye(100, 61, 'big_cute', `${u}eye`, false, true)}
-            <path d="M48 47 Q60 44 72 50 M112 47 Q100 44 88 50" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
-            ${nose}
-            <path d="M71 78 Q80 84 91 76" fill="none" stroke="#141722" stroke-width="3" stroke-linecap="round"/>`;
-          break;
-        case 'vamp_smirk': // 드라쿨라냥: 고혹적인 진홍 반눈 + 백작 쌍송곳니
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'half_cool', `${u}eye`, true)}
-            ${makeAnimeEye(100, 61, 'half_cool', `${u}eye`, true)}
-            <path d="M46 50 L72 54 M114 50 L88 54" stroke="#141722" stroke-width="3.6" stroke-linecap="round"/>
-            ${nose}
-            <path d="M68 78 Q80 84 92 78" fill="none" stroke="#141722" stroke-width="2.8" stroke-linecap="round"/>
-            <polygon points="71,79 74,87 77,80" fill="#ffffff" stroke="#141722" stroke-width="1.6"/>
-            <polygon points="83,80 86,87 89,79" fill="#ffffff" stroke="#141722" stroke-width="1.6"/>`;
-          break;
-        case 'blazing_hero': // 불사조냥: 불꽃 눈썹 + 타오르는 황금 눈 + 용맹 웃음
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'fierce', `${u}eye`, true)}
-            ${makeAnimeEye(100, 61, 'fierce', `${u}eye`, true)}
-            <path d="M42 46 Q56 42 72 53 L66 56 L52 50 L44 54 Z" fill="#fef08a" stroke="#b91c1c" stroke-width="2.2"/>
-            <path d="M118 46 Q104 42 88 53 L94 56 L108 50 L116 54 Z" fill="#fef08a" stroke="#b91c1c" stroke-width="2.2"/>
-            ${nose}
-            <path d="M70 76 Q80 87 90 76 Z" fill="#991b1b" stroke="#141722" stroke-width="2.4"/>`;
-          break;
-        case 'divine_star': // 태초냥: 우주를 담은 별빛 황금 눈 + 온화한 창세 미소
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'big_cute', `${u}eye`, false, true)}
-            ${makeAnimeEye(100, 61, 'big_cute', `${u}eye`, false, true)}
-            <path d="M48 46 Q60 41 72 48 M112 46 Q100 41 88 48" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="80" cy="45" r="3.5" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>
-            ${nose}
-            <path d="M72 78 Q80 83 88 78" fill="none" stroke="#78350f" stroke-width="2.8" stroke-linecap="round"/>`;
-          break;
-        case 'thunder_fury': // 천벌냥: 번개 눈썹 + 전격 발광 눈 + 포효
-          faceLayer = `
-            ${makeAnimeEye(60, 60, 'sharp_slit', `${u}eye`)}
-            <g transform="translate(160,0) scale(-1,1)">${makeAnimeEye(60, 60, 'sharp_slit', `${u}eye`)}</g>
-            <polyline points="42,46 56,48 62,44 74,54" fill="none" stroke="#fde047" stroke-width="4" stroke-linejoin="round"/>
-            <polyline points="118,46 104,48 98,44 86,54" fill="none" stroke="#fde047" stroke-width="4" stroke-linejoin="round"/>
-            ${nose}
-            <path d="M66 76 Q80 94 94 76 Z" fill="#7f1d1d" stroke="#141722" stroke-width="2.6"/>
-            <polygon points="71,77 74,83 77,77" fill="#fff"/><polygon points="83,77 86,83 89,77" fill="#fff"/>`;
-          break;
-        case 'cosmic_gaze': // 차원이동냥: 은하수 빛나는 초월 눈 + 신비로운 미소
-          faceLayer = `
-            ${makeAnimeEye(60, 61, 'big_cute', `${u}eye`, false, true)}
-            ${makeAnimeEye(100, 61, 'big_cute', `${u}eye`, false, true)}
-            <path d="M48 48 L72 52 M112 48 L88 52" stroke="#c084fc" stroke-width="3" stroke-linecap="round"/>
-            ${nose}
-            <path d="M72 79 Q80 84 89 77" fill="none" stroke="#f472b6" stroke-width="2.8" stroke-linecap="round"/>`;
-          break;
-      }
-
-      // 6) 캐릭터별 고디테일 모자 / 투구 / 왕관 / 가면 / 고글
-      let headgear = '';
-      if (id === 'amhaeng_nyang') {
-        headgear = `
-          <ellipse cx="80" cy="34" rx="58" ry="12" fill="rgba(17,24,39,0.92)" stroke="#141722" stroke-width="3.6"/>
-          <path d="M56 34 L60 10 Q80 6 100 10 L104 34 Z" fill="#1f2937" stroke="#141722" stroke-width="3.5"/>
-          <!-- 조선 갓끈 (호박 구슬) -->
-          <path d="M54 38 Q56 84 80 96 Q104 84 106 38" fill="none" stroke="#dc2626" stroke-width="2.6"/>
-          ${[[56,56],[58,72],[66,86],[94,86],[102,72],[104,56]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#f59e0b" stroke="#141722" stroke-width="1.4"/>`).join('')}`;
-      } else if (id === 'pirate_nyang') {
-        headgear = `
-          <path d="M22 42 Q80 4 138 42 L126 48 Q80 34 34 48 Z" fill="#111827" stroke="#141722" stroke-width="3.8" stroke-linejoin="round"/>
-          <path d="M36 44 Q80 32 124 44" fill="none" stroke="#facc15" stroke-width="3.5"/>
-          <!-- 생선뼈 해골 엠블럼 -->
-          <line x1="64" y1="28" x2="96" y2="28" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="64" cy="28" r="4" fill="#ffffff"/>
-          <line x1="74" y1="23" x2="74" y2="33" stroke="#ffffff" stroke-width="2.5"/><line x1="82" y1="23" x2="82" y2="33" stroke="#ffffff" stroke-width="2.5"/>
-          <polygon points="94,28 102,22 102,34" fill="#ffffff"/>`;
-      } else if (id === 'wind_nyang') {
-        headgear = `
-          <path d="M12 45 Q80 6 148 45 Q80 56 12 45 Z" fill="#d9a05b" stroke="#141722" stroke-width="3.8" stroke-linejoin="round"/>
-          <path d="M40 38 Q80 28 120 38 M26 44 Q80 38 134 44" fill="none" stroke="#92400e" stroke-width="2"/>`;
-      } else if (id === 'sphinx_nyang') {
-        headgear = `
-          <path d="M26 88 L32 34 Q80 18 128 34 L134 88 L116 88 L112 46 Q80 36 48 46 L44 88 Z" fill="#1d4ed8" stroke="#141722" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M34 42 H48 M32 54 H46 M30 66 H45 M112 42 H126 M114 54 H128 M115 66 H130 M46 32 H114" stroke="#facc15" stroke-width="4"/>
-          <path d="M80 20 Q86 28 80 34 Q74 28 80 20 Z" fill="url(#${u}gold)" stroke="#141722" stroke-width="2"/>`;
-      } else if (id === 'angel_nyang') {
-        headgear = `<ellipse cx="80" cy="14" rx="28" ry="8" fill="none" stroke="#fef08a" stroke-width="7"/><ellipse cx="80" cy="14" rx="28" ry="8" fill="none" stroke="#f59e0b" stroke-width="2.4"/>`;
-      } else if (id === 'devil_nyang') {
-        headgear = `
-          <path d="M48 38 Q30 24 34 8 Q46 18 60 32 Z" fill="#dc2626" stroke="#141722" stroke-width="3.2" stroke-linejoin="round"/>
-          <path d="M112 38 Q130 24 126 8 Q114 18 100 32 Z" fill="#dc2626" stroke="#141722" stroke-width="3.2" stroke-linejoin="round"/>`;
-      } else if (id === 'primordial_nyang') {
-        headgear = `
-          <path d="M46 36 L52 14 L68 26 L80 6 L92 26 L108 14 L114 36 Z" fill="url(#${u}gold)" stroke="#141722" stroke-width="3.2" stroke-linejoin="round"/>
-          <circle cx="80" cy="22" r="6" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5"/>
-          <path d="M74 14 A8 8 0 1 0 86 14 A6 6 0 1 1 74 14 Z" fill="#fef08a"/>`;
-      } else if (id === 'thunder_punish_nyang') {
-        headgear = `
-          <path d="M44 40 Q80 26 116 40 L112 32 Q80 18 48 32 Z" fill="#1f2937" stroke="#141722" stroke-width="3"/>
-          <path d="M30 24 Q80 48 130 24 Q80 34 30 24 Z" fill="url(#${u}gold)" stroke="#141722" stroke-width="3.2" stroke-linejoin="round"/>
-          <circle cx="80" cy="34" r="5.5" fill="#ef4444" stroke="#141722" stroke-width="2"/>`;
-      } else if (id === 'illusion_nyang') {
-        headgear = `
-          <g transform="translate(106,28) rotate(20)">
-            <polygon points="-16,-14 16,-14 20,12 0,22 -20,12" fill="#ffffff" stroke="#141722" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M-10,-2 L-3,2 M10,-2 L3,2 M-6,10 L0,14 L6,10" stroke="#e11d48" stroke-width="2.8" stroke-linecap="round"/>
-          </g>`;
-      } else if (id === 'ninja_nyang') {
-        headgear = `
-          <path d="M40 38 Q80 28 120 38 L122 47 Q80 38 38 47 Z" fill="#dc2626" stroke="#141722" stroke-width="3"/>
-          <rect x="66" y="33" width="28" height="12" rx="3" fill="url(#${u}blade)" stroke="#141722" stroke-width="2.4"/>
-          <path d="M120 42 Q138 36 148 48 Q134 50 120 46 Z" fill="#dc2626" stroke="#141722" stroke-width="2.6"/>`;
-      } else if (id === 'guardian_nyang') {
-        headgear = `
-          <path d="M42 38 Q80 24 118 38 L116 46 Q80 35 44 46 Z" fill="#334155" stroke="#141722" stroke-width="3"/>
-          <circle cx="80" cy="36" r="6" fill="url(#${u}gold)" stroke="#141722" stroke-width="2.2"/>
-          <path d="M80 14 Q92 22 86 32 L74 32 Q68 22 80 14 Z" fill="#ef4444" stroke="#141722" stroke-width="2.4"/>`;
-      } else if (id === 'mummy_nyang') {
-        headgear = `<rect x="72" y="24" width="16" height="26" rx="2" fill="#fde047" stroke="#b91c1c" stroke-width="2.6"/><path d="M76 31 H84 M80 31 V44 M76 39 H84" stroke="#b91c1c" stroke-width="2.2"/>`;
-      } else if (id === 'chrono_nyang') {
-        headgear = `
-          <line x1="44" y1="36" x2="116" y2="36" stroke="#78350f" stroke-width="5"/>
-          <circle cx="64" cy="35" r="10.5" fill="#38bdf8" stroke="#b45309" stroke-width="4"/>
-          <circle cx="96" cy="35" r="10.5" fill="#38bdf8" stroke="#b45309" stroke-width="4"/>
-          <circle cx="61" cy="32" r="3" fill="#ffffff"/><circle cx="93" cy="32" r="3" fill="#ffffff"/>`;
-      } else if (id === 'dracula_nyang') {
-        headgear = `<path d="M44 42 Q64 24 80 42 Q96 24 116 42 Q100 22 80 26 Q60 22 44 42 Z" fill="#111827" stroke="#141722" stroke-width="2.5"/>`;
-      } else if (id === 'phoenix_nyang') {
-        headgear = `<path d="M70 32 Q66 10 80 16 Q94 6 92 32 Z" fill="#f97316" stroke="#141722" stroke-width="2.8"/><path d="M76 30 Q80 16 86 28 Z" fill="#fde047"/>`;
-      }
-
-      // 7) 역동적인 고양이 앞발 + 빛나는 시그니처 무기/소품!
-      let propLayer = '';
-      if (!headshot) {
-        const pawL = `<circle cx="48" cy="${112+dy}" r="9.5" fill="${c.belly}" stroke="#141722" stroke-width="3.2"/><line x1="45" y1="${114+dy}" x2="45" y2="${119+dy}" stroke="#141722" stroke-width="2"/><line x1="50" y1="${114+dy}" x2="50" y2="${119+dy}" stroke="#141722" stroke-width="2"/>`;
-        const pawR = `<circle cx="114" cy="${108+dy}" r="9.5" fill="${c.belly}" stroke="#141722" stroke-width="3.2"/><line x1="111" y1="${110+dy}" x2="111" y2="${115+dy}" stroke="#141722" stroke-width="2"/><line x1="116" y1="${110+dy}" x2="116" y2="${115+dy}" stroke="#141722" stroke-width="2"/>`;
-
-        if (c.wpn === 'none') {
-          propLayer = `
-            <ellipse cx="66" cy="${114+dy}" rx="10" ry="8" fill="${c.belly}" stroke="#141722" stroke-width="3"/>
-            <ellipse cx="94" cy="${114+dy}" rx="10" ry="8" fill="${c.belly}" stroke="#141722" stroke-width="3"/>`;
-        } else if (c.wpn === 'kunai') {
-          propLayer = `${pawL}
-            <g transform="translate(114,104) rotate(-38)">
-              <circle cx="-12" cy="0" r="6" fill="none" stroke="#141722" stroke-width="3.5"/>
-              <rect x="-6" y="-4" width="16" height="8" rx="2" fill="#dc2626" stroke="#141722" stroke-width="2.8"/>
-              <polygon points="10,-12 52,0 10,12" fill="url(#${u}blade)" stroke="#141722" stroke-width="3.4" stroke-linejoin="round"/>
-              <line x1="12" y1="0" x2="48" y2="0" stroke="#ffffff" stroke-width="1.8"/>
-            </g>${pawR}`;
-        } else if (c.wpn === 'katana' || c.wpn === 'cutlass' || c.wpn === 'flame_blade') {
-          const isFlame = c.wpn === 'flame_blade';
-          propLayer = `${pawL}
-            <g transform="translate(116,108) rotate(-32)">
-              <rect x="-12" y="-4" width="18" height="8" rx="2" fill="#78350f" stroke="#141722" stroke-width="2.6"/>
-              <ellipse cx="7" cy="0" rx="4" ry="11" fill="url(#${u}gold)" stroke="#141722" stroke-width="2.6"/>
-              <path d="M10 -7 Q36 -11 60 -2 Q38 8 10 6 Z" fill="${isFlame?'#f97316':`url(#${u}blade)`}" stroke="#141722" stroke-width="3.2" stroke-linejoin="round"/>
-              <path d="M14 -3 Q34 -5 50 -2" fill="none" stroke="${isFlame?'#fef08a':'#ffffff'}" stroke-width="2.2"/>
-            </g>${pawR}`;
-        } else if (c.wpn === 'dual_dagger') {
-          propLayer = `
-            <g transform="translate(46,112) rotate(145)"><polygon points="8,-8 38,0 8,8" fill="#c084fc" stroke="#141722" stroke-width="3"/></g>
-            <g transform="translate(114,112) rotate(-35)"><polygon points="8,-8 38,0 8,8" fill="#c084fc" stroke="#141722" stroke-width="3"/></g>
-            ${pawL}${pawR}`;
-        } else if (c.wpn === 'shuriken') {
-          propLayer = `${pawL}
-            <g transform="translate(124,96)">
-              <polygon points="0,-20 6,-6 20,0 6,6 0,20 -6,6 -20,0 -6,-6" fill="url(#${u}blade)" stroke="#141722" stroke-width="3" stroke-linejoin="round"/>
-              <circle cx="0" cy="0" r="4.5" fill="#141722"/>
-            </g>${pawR}`;
-        } else if (c.wpn === 'onigiri') {
-          propLayer = `
-            <polygon points="80,94 56,128 104,128" fill="#ffffff" stroke="#141722" stroke-width="3.6" stroke-linejoin="round"/>
-            <rect x="68" y="114" width="24" height="14" fill="#1e293b" stroke="#141722" stroke-width="2.4"/>
-            <circle cx="58" cy="116" r="9.5" fill="${c.belly}" stroke="#141722" stroke-width="3"/>
-            <circle cx="102" cy="116" r="9.5" fill="${c.belly}" stroke="#141722" stroke-width="3"/>`;
-        } else if (c.wpn === 'mapae') {
-          propLayer = `${pawL}
-            <circle cx="122" cy="96" r="16" fill="url(#${u}gold)" stroke="#141722" stroke-width="3.4"/>
-            <circle cx="122" cy="96" r="10" fill="none" stroke="#78350f" stroke-width="2"/>
-            <circle cx="118" cy="94" r="2.2" fill="#78350f"/><circle cx="126" cy="94" r="2.2" fill="#78350f"/><circle cx="122" cy="100" r="2.2" fill="#78350f"/>
-            <path d="M122 112 L116 128 M122 112 L128 128" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
-            ${pawR}`;
-        } else if (c.wpn === 'shield') {
-          propLayer = `${pawL}
-            <g transform="translate(114,108)">
-              <polygon points="-16,-22 16,-22 24,-6 16,18 -16,18 -24,-6" fill="#0f766e" stroke="url(#${u}gold)" stroke-width="5" stroke-linejoin="round"/>
-              <polygon points="-16,-22 16,-22 24,-6 16,18 -16,18 -24,-6" fill="none" stroke="#141722" stroke-width="2.4" stroke-linejoin="round"/>
-              <!-- 발바닥 황금 문양 -->
-              <ellipse cx="0" cy="4" rx="7" ry="5.5" fill="url(#${u}gold)"/>
-              <circle cx="-8" cy="-6" r="3" fill="url(#${u}gold)"/><circle cx="0" cy="-9" r="3.2" fill="url(#${u}gold)"/><circle cx="8" cy="-6" r="3" fill="url(#${u}gold)"/>
-            </g>`;
-        } else if (c.wpn === 'hourglass') {
-          propLayer = `${pawL}
-            <g transform="translate(120,104)">
-              <rect x="-14" y="-20" width="28" height="5" rx="2" fill="url(#${u}gold)" stroke="#141722" stroke-width="2.6"/>
-              <rect x="-14" y="15" width="28" height="5" rx="2" fill="url(#${u}gold)" stroke="#141722" stroke-width="2.6"/>
-              <polygon points="-11,-15 11,-15 0,0 11,15 -11,15 0,0" fill="#bae6fd" stroke="#141722" stroke-width="2.8" stroke-linejoin="round"/>
-              <polygon points="-6,-12 6,-12 0,-2" fill="#fde047"/><polygon points="-8,13 8,13 0,4" fill="#fde047"/>
-            </g>${pawR}`;
-        } else if (c.wpn === 'fan') {
-          propLayer = `${pawL}
-            <g transform="translate(112,108)">
-              <path d="M0 10 L-26 -16 A38 38 0 0 1 26 -16 Z" fill="url(#${u}gold)" stroke="#141722" stroke-width="3.2" stroke-linejoin="round"/>
-              <circle cx="0" cy="-12" r="5" fill="#f472b6"/><circle cx="-11" cy="-8" r="3.5" fill="#fda4af"/><circle cx="11" cy="-8" r="3.5" fill="#fda4af"/>
-            </g>${pawR}`;
-        } else if (c.wpn === 'trident') {
-          propLayer = `${pawL}
-            <line x1="122" y1="64" x2="112" y2="140" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round"/>
-            <path d="M108 62 L110 80 L134 80 L136 62 M122 56 L122 80" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-            ${pawR}`;
-        } else if (c.wpn === 'thunder_club' || c.wpn === 'club_wood') {
-          const isTh = c.wpn === 'thunder_club';
-          propLayer = `${pawL}
-            <g transform="translate(120,98) rotate(18)">
-              <rect x="-8" y="-36" width="16" height="54" rx="7" fill="${isTh?'#334155':'#92400e'}" stroke="${isTh?'#facc15':'#141722'}" stroke-width="3.4"/>
-              ${isTh ? '<circle cx="-4" cy="-24" r="3" fill="#fde047"/><circle cx="4" cy="-12" r="3" fill="#fde047"/><circle cx="-4" cy="0" r="3" fill="#fde047"/>' : ''}
-            </g>${pawR}`;
-        } else if (c.wpn === 'talisman3' || c.wpn === 'talisman') {
-          propLayer = `
-            <circle cx="70" cy="112" r="9" fill="${c.belly}" stroke="#141722" stroke-width="3"/>
-            <circle cx="90" cy="112" r="9" fill="${c.belly}" stroke="#141722" stroke-width="3"/>
-            <rect x="114" y="68" width="16" height="26" rx="2" fill="#fde047" stroke="#b91c1c" stroke-width="2.8" transform="rotate(14 122 81)"/>
-            <rect x="26" y="72" width="16" height="26" rx="2" fill="#fde047" stroke="#b91c1c" stroke-width="2.8" transform="rotate(-14 34 85)"/>`;
-        } else if (c.wpn === 'star_wand' || c.wpn === 'divine_staff' || c.wpn === 'ankh') {
-          propLayer = `${pawL}
-            <line x1="120" y1="62" x2="112" y2="140" stroke="url(#${u}gold)" stroke-width="5.5" stroke-linecap="round"/>
-            <circle cx="121" cy="58" r="13" fill="url(#${u}gold)" stroke="#141722" stroke-width="3"/>
-            <path d="M121 48 L124 55 L131 58 L124 61 L121 68 L118 61 L111 58 L118 55 Z" fill="#ffffff"/>
-            ${pawR}`;
-        } else if (c.wpn === 'cosmos_orb') {
-          propLayer = `${pawL}
-            <circle cx="124" cy="96" r="14" fill="url(#${u}cosmos)" stroke="#f472b6" stroke-width="3.2"/>
-            <ellipse cx="124" cy="96" rx="22" ry="6" fill="none" stroke="#38bdf8" stroke-width="2.6" transform="rotate(-20 124 96)"/>
-            <circle cx="120" cy="92" r="3" fill="#ffffff"/>
-            ${pawR}`;
-        } else if (c.wpn === 'bone') {
-          propLayer = `${pawL}
-            <g transform="translate(120,104) rotate(-25)">
-              <rect x="-12" y="-5" width="24" height="10" fill="#ffffff" stroke="#141722" stroke-width="3"/>
-              <circle cx="-13" cy="-5" r="5" fill="#ffffff" stroke="#141722" stroke-width="2.6"/><circle cx="-13" cy="5" r="5" fill="#ffffff" stroke="#141722" stroke-width="2.6"/>
-              <circle cx="13" cy="-5" r="5" fill="#ffffff" stroke="#141722" stroke-width="2.6"/><circle cx="13" cy="5" r="5" fill="#ffffff" stroke="#141722" stroke-width="2.6"/>
-            </g>${pawR}`;
-        } else {
-          propLayer = `${pawL}${pawR}`;
-        }
-      }
-
-      return `<svg width="${size}" height="${size}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${defs}${backLayer}${tailLayer}${capeLayer}${legsLayer}${bodyLayer}${headLayer}${faceLayer}${headgear}${propLayer}</svg>`;
-    }
-    const _catImgCache = {};
-    const BATTLE_IDLE_OVERRIDES = {
-      ninja_nyang: '../assets/images/cats_anim/ninja_nyang_idle.png',
-    };
-    const NINJA_RIG_ASSETS = {
-      idle: '../assets/images/cats_anim/ninja_nyang_idle.png',
-      torso: '../assets/images/cats_anim/ninja_nyang_torso.png',
-      arm: '../assets/images/cats_anim/ninja_nyang_arm.png',
-    };
-    Object.values(NINJA_RIG_ASSETS).forEach((u) => { const im = new Image(); im.src = u; });
-
-    function survivorCatSvg(catObj, size = 156, headshot = false, isBattleRoom = false) {
-      const c = typeof catObj === 'string' ? getCat(catObj) : catObj;
-      const svg = nyangKnightSvg(c, size, headshot);
-      const useBattleIdle = Boolean(isBattleRoom && !headshot && BATTLE_IDLE_OVERRIDES[c.id]);
-      const src = useBattleIdle ? BATTLE_IDLE_OVERRIDES[c.id] : `../assets/images/cats/${c.id}.png`;
-      const cacheKey = useBattleIdle ? `${c.id}__battle` : c.id;
-      if (_catImgCache[cacheKey] === false) return svg;
-      const alreadyLoaded = _catImgCache[cacheKey] === true;
-      const imgStyle = headshot
-        ? `position:absolute;inset:0;width:${size}px;height:${size}px;object-fit:cover;object-position:50% 14%;display:block;pointer-events:none;opacity:${alreadyLoaded ? 1 : 0};transition:opacity 0.12s ease;`
-        : `position:absolute;inset:0;width:${size}px;height:${size}px;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none;opacity:${alreadyLoaded ? 1 : 0};transition:opacity 0.12s ease;`;
-      return `<span class="cat-art-box" style="position:relative;display:inline-flex;align-items:flex-end;justify-content:center;width:${size}px;height:${size}px;overflow:hidden;vertical-align:bottom;"><img src="${src}" alt="${c.name}" style="${imgStyle}" onload="_catImgCache['${cacheKey}']=true;this.style.opacity='1';if(this.nextElementSibling)this.nextElementSibling.style.visibility='hidden';" onerror="_catImgCache['${cacheKey}']=false;this.remove();" /><span class="cat-svg-fb" style="display:inline-flex;width:${size}px;height:${size}px;${alreadyLoaded ? 'visibility:hidden;' : ''}">${svg}</span></span>`;
-    }
+    // 캐릭터 25종 데이터·폴백 일러스트·아이템·모션 프로필은 ./cat-data.js 모듈에서 로드됩니다.
 
     /* ======================== 상태 & 프로필 ======================== */
     const STORAGE_KEY = 'daegyeol_ninjanyang_survivor_v1';
@@ -2195,244 +1430,7 @@
     let previewId = profile.selectedId;
     let tierFilter = 'all';
 
-    /* ======================== 원작 영상 기반 동양 은신 BGM & 효과음 엔진 ======================== */
-    const Sound = (() => {
-      let ctx = null, bgmOn = true, timer = null, step = 0;
-      // 원작 닌자키드 영상 분위기: 느리고 긴장감 있는 일본 인센(In-sen) 5음계 샤미센 저음 + 대나무 피리(샤쿠하치)
-      const SHAMISEN = [
-        146.83, 0, 146.83, 155.56, 196.00, 0, 155.56, 0,
-        146.83, 0, 220.00, 196.00, 155.56, 0, 146.83, 0,
-        196.00, 0, 220.00, 233.08, 293.66, 0, 233.08, 220.00,
-        196.00, 0, 155.56, 146.83, 110.00, 0, 146.83, 0,
-      ];
-      const FLUTE = [
-        0, 0, 587.33, 0, 622.25, 0, 0, 0,
-        783.99, 0, 0, 622.25, 587.33, 0, 0, 0,
-        0, 0, 880.00, 0, 932.33, 0, 783.99, 0,
-        622.25, 587.33, 0, 0, 587.33, 0, 0, 0,
-      ];
-      function ensure() { if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
-      function tone(f, d, t='triangle', v=0.06, dl=0, sl=null, vib=false) {
-        const c = ensure(); if (!c) return;
-        const now = c.currentTime + dl, o = c.createOscillator(), g = c.createGain();
-        o.type = t; o.frequency.setValueAtTime(f, now);
-        if (sl) o.frequency.exponentialRampToValueAtTime(sl, now + d);
-        if (vib) {
-          const lfo = c.createOscillator(), lg = c.createGain();
-          lfo.frequency.setValueAtTime(5.6, now); lg.gain.setValueAtTime(f * 0.016, now);
-          lfo.connect(lg); lg.connect(o.frequency); lfo.start(now); lfo.stop(now + d + 0.03);
-        }
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(v, now + 0.018);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + d);
-        o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + d + 0.03);
-      }
-      function noiseBurst(dur, vol=0.14, dl=0, hpFreq=700) {
-        const c = ensure(); if (!c) return;
-        const len = Math.floor(c.sampleRate * dur);
-        const buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
-        for (let i=0; i<len; i++) ch[i] = (Math.random()*2 - 1) * Math.pow(1 - i/len, 1.35);
-        const src = c.createBufferSource(); src.buffer = buf;
-        const filt = c.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = hpFreq; filt.Q.value = 0.9;
-        const g = c.createGain(); const now = c.currentTime + dl;
-        g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        src.connect(filt); filt.connect(g); g.connect(c.destination);
-        src.start(now); src.stop(now + dur + 0.02);
-      }
-      function startBgm() {
-        if (!bgmOn || timer) return; ensure();
-        timer = setInterval(() => {
-          if (!bgmOn || !ctx) return;
-          const i = step % SHAMISEN.length;
-          const b = SHAMISEN[i], fl = FLUTE[i];
-          if (b > 0) {
-            // 샤미센/고토 뜯는 저음
-            tone(b, 0.28, 'triangle', 0.055, 0, b * 0.985);
-            tone(b * 2, 0.12, 'sine', 0.022);
-          }
-          if (fl > 0) {
-            // 은은한 대나무 피리(샤쿠하치) 선율
-            tone(fl, 0.44, 'sine', 0.045, 0.02, null, true);
-          }
-          if (i % 8 === 0) tone(98, 0.18, 'sine', 0.075, 0, 46); // 낮은 북소리 쿵-
-          if (i % 8 === 4) noiseBurst(0.045, 0.04, 0, 1900);    // 나무 딱따기 딱-
-          step++;
-        }, 235);
-      }
-      function stopBgm() { if (timer) { clearInterval(timer); timer = null; } }
-      return {
-        unlock() { ensure(); if (bgmOn) startBgm(); },
-        toggleBgm() { bgmOn = !bgmOn; if (bgmOn) startBgm(); else stopBgm(); return bgmOn; },
-        play(n) {
-          ensure();
-          if (n === 'click') tone(680, 0.055, 'triangle', 0.065, 0, 480);
-          else if (n === 'move') {
-            // 창호지 미닫이문 드르륵 + 가벼운 발걸음
-            noiseBurst(0.14, 0.08, 0, 1200);
-            tone(320, 0.09, 'sine', 0.045, 0.05, 520);
-          }
-          else if (n === 'sneak') {
-            // 옆 방으로 살금살금 조심스럽게 걷는 다다미 발소리 (사박... 사박... 사박)
-            [0, 0.22, 0.44].forEach((dl) => {
-              noiseBurst(0.06, 0.045, dl, 950);
-              tone(210, 0.05, 'sine', 0.03, dl, 170);
-            });
-          }
-          else if (n === 'timidMove') {
-            // 쫄보냥 바들바들 종종걸음 (호다다닥!)
-            [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach((dl, idx) => {
-              tone(340 + (idx % 2) * 85, 0.045, 'triangle', 0.045, dl, 280);
-              noiseBurst(0.03, 0.03, dl, 1500);
-            });
-          }
-          else if (n === 'dashMove') {
-            // 날쌘냥 초고속 질주 바람 가르는 소리 (슈욱!)
-            noiseBurst(0.22, 0.11, 0, 2200);
-            tone(780, 0.16, 'sine', 0.06, 0, 260);
-          }
-          else if (n === 'doorBreak') {
-            // 창호지 나무 문짝 와직! 쾅! 산산조각 파손음
-            noiseBurst(0.32, 0.23, 0, 1650);
-            noiseBurst(0.36, 0.18, 0.02, 380);
-            tone(135, 0.34, 'sine', 0.16, 0, 40);
-          }
-          else if (n === 'shuriken') {
-            // 닌자냥 수리검 회전 투척 (슈우욱- 챙!)
-            noiseBurst(0.22, 0.09, 0, 2600);
-            tone(1180, 0.18, 'triangle', 0.065, 0, 620);
-            tone(1520, 0.11, 'sine', 0.05, 0.12, 920);
-          }
-          else if (n === 'kick') {
-            // 골목냥 날아차기 (휙! 퍽!!)
-            noiseBurst(0.14, 0.10, 0, 1100);
-            tone(460, 0.14, 'sawtooth', 0.06, 0, 180);
-            tone(190, 0.18, 'sine', 0.14, 0.22, 55);
-            noiseBurst(0.16, 0.15, 0.22, 650);
-          }
-          else if (n === 'kunaiStick') {
-            // 날쌘냥 표창이 문에 '척!' 박히는 소리
-            noiseBurst(0.055, 0.11, 0, 2900);
-            tone(920, 0.07, 'square', 0.045, 0, 410);
-          }
-          else if (n === 'onigiriPop') {
-            // 먹보냥 주먹밥 통! 투척 & 퍽! 명중
-            tone(320, 0.09, 'sine', 0.07, 0, 560);
-            noiseBurst(0.06, 0.08, 0.16, 800);
-            tone(190, 0.08, 'triangle', 0.09, 0.16, 110);
-          }
-          else if (n === 'timidAwaken') {
-            // 쫄보냥 외투 벗어던지며 벌떡 각성! (휙- 뾰롱! 빠밤!)
-            noiseBurst(0.14, 0.09, 0, 1400);
-            tone(392, 0.11, 'triangle', 0.08, 0.06, 784);
-            tone(587, 0.14, 'sawtooth', 0.07, 0.16, 1046);
-            tone(880, 0.18, 'triangle', 0.08, 0.26, 440);
-          }
-          else if (n === 'amhaeng') {
-            // 암행냥 마패 출두 징소리(댕~!) + 병사냥 우르르 발소리
-            tone(311, 0.55, 'triangle', 0.11, 0, 296);
-            tone(622, 0.42, 'sine', 0.06, 0, 610);
-            [0.16, 0.23, 0.30, 0.36].forEach(dl => {
-              noiseBurst(0.05, 0.07, dl, 750);
-              tone(175, 0.06, 'sine', 0.06, dl, 95);
-            });
-          }
-          else if (n === 'bandage') {
-            // 미라냥 천 붕대가 스르륵 감싸며 꽉 조이는 소리
-            [0, 0.08, 0.16, 0.24].forEach((dl, i) => {
-              noiseBurst(0.11, 0.085, dl, 1750 + i * 160);
-              tone(360 + i * 35, 0.09, 'triangle', 0.04, dl, 260);
-            });
-            tone(190, 0.18, 'sawtooth', 0.06, 0.32, 310);
-          }
-          else if (n === 'scratch') {
-            // 쫄보냥 날카롭게 샥! 할퀴는 소리
-            noiseBurst(0.10, 0.14, 0, 3200);
-            tone(1320, 0.09, 'sawtooth', 0.055, 0, 520);
-          }
-          else if (n === 'coinThrow') {
-            // 도둑냥 황금 동전 챙! 챙! 날아가 부딪히는 소리
-            tone(1568, 0.08, 'sine', 0.07, 0, 1975);
-            tone(2093, 0.09, 'triangle', 0.065, 0.07, 1480);
-          }
-          else if (n === 'dogScratch') {
-            // 개냥이 강아지처럼 문을 파다닥 벅벅 긁는 소리
-            [0, 0.085, 0.17, 0.255, 0.34].forEach((dl, idx) => {
-              noiseBurst(0.065, 0.11, dl, 2100 + (idx % 2) * 500);
-              tone(420 + (idx % 2) * 140, 0.045, 'triangle', 0.04, dl, 260);
-            });
-          }
-          else if (n === 'doorSlideOpen') {
-            // 개냥이가 긁어 문이 드르륵! 활짝 열리는 소리
-            noiseBurst(0.24, 0.14, 0, 1150);
-            tone(290, 0.18, 'triangle', 0.08, 0.02, 520);
-            tone(660, 0.14, 'sine', 0.07, 0.16, 880);
-          }
-          else if (n === 'cannon') {
-            // 해적냥 대포 발사 펑!
-            tone(150, 0.26, 'sawtooth', 0.12, 0, 48);
-            noiseBurst(0.24, 0.18, 0, 420);
-          }
-          else if (n === 'ladder') {
-            // 건물 안쪽 사다리를 조심스레 오르내리는 은밀한 나무 발판 소리
-            [0, 0.16, 0.32, 0.48].forEach((dl, idx) => {
-              tone(210 + idx * 24, 0.055, 'triangle', 0.05, dl, 150 + idx * 18);
-              noiseBurst(0.035, 0.045, dl, 1250);
-            });
-          }
-          else if (n === 'ladderStepUp') {
-            // 사다리 한 칸씩 올라갈 때 나무 가로대 밟는 소리 (탁!)
-            tone(240 + Math.random() * 45, 0.055, 'triangle', 0.06, 0, 175);
-            noiseBurst(0.032, 0.05, 0, 1350);
-          }
-          else if (n === 'ladderStepDown') {
-            // 사다리 한 칸씩 내려갈 때 나무 가로대 디디는 소리 (툭!)
-            tone(190 + Math.random() * 35, 0.055, 'triangle', 0.058, 0, 130);
-            noiseBurst(0.032, 0.048, 0, 1100);
-          }
-          else if (n === 'walkStep') {
-            // 살금살금 까치발 다다미 발걸음 (사박...)
-            noiseBurst(0.055, 0.048, 0, 860);
-            tone(195 + Math.random() * 30, 0.05, 'sine', 0.036, 0, 145);
-          }
-          else if (n === 'alert') {
-            tone(880, 0.09, 'triangle', 0.07, 0);
-            tone(1174, 0.14, 'triangle', 0.07, 0.08);
-          }
-          else if (n === 'tick') {
-            tone(920, 0.055, 'triangle', 0.065, 0, 740);
-          }
-          else if (n === 'timeout') {
-            tone(320, 0.16, 'sawtooth', 0.09, 0, 180);
-            tone(210, 0.24, 'sawtooth', 0.09, 0.16, 110);
-          }
-          else if (n === 'itemSpawn') {
-            // 원작 00:23 아이템 구름 등장 휘파람 + 뽕!
-            tone(460, 0.28, 'sine', 0.08, 0, 1240);
-            tone(920, 0.18, 'triangle', 0.07, 0.24, 580);
-            noiseBurst(0.14, 0.06, 0.25, 900);
-          }
-          else if (n === 'coin') [987,1318,1568].forEach((f,i)=>tone(f,0.12,'sine',0.085,i*0.065));
-          else if (n === 'fire') {
-            // 원작 00:06~00:07 2단계 공격: 1) 화염구 솟구침 -> 2) 0.24초 뒤 나무 문짝 '와직! 쾅!' 파손
-            tone(190, 0.34, 'sawtooth', 0.07, 0, 420);
-            noiseBurst(0.28, 0.09, 0.02, 520);
-            noiseBurst(0.36, 0.22, 0.24, 1550); // 나무 문짝 부서지는 와직!
-            noiseBurst(0.42, 0.18, 0.26, 360);  // 묵직한 타격 쾅!
-            tone(140, 0.42, 'sine', 0.16, 0.24, 42);
-            tone(520, 0.14, 'triangle', 0.07, 0.24, 240); // 기합 악센트
-          }
-          else if (n === 'win') {
-            // 원작 00:37~00:41 대나무 피리 승리 팡파르 (마지막 긴 비브라토 여운!)
-            const notes = [
-              [440, 0.24, 0.00], [587.33, 0.26, 0.24], [659.25, 0.22, 0.50],
-              [783.99, 0.30, 0.72], [880.00, 0.34, 1.02], [783.99, 0.26, 1.38],
-              [659.25, 0.28, 1.66], [587.33, 1.35, 1.96]
-            ];
-            notes.forEach(([f, dur, dl], idx) => tone(f, dur, 'sine', 0.10, dl, null, idx === notes.length - 1));
-          }
-        }
-      };
-    })();
+    // 어쿠스틱 오디오 파일 기반 사운드 엔진(window.Sound)은 ./audio-engine.js 모듈에서 로드됩니다.
 
     /* ======================== 5×5 일본 기왓집 게임 상태 ======================== */
     const BOARD_SIZE = 5;
@@ -2440,19 +1438,6 @@
       selectPos: '위치 선택', noMove2T: '2턴 동안 이동 불가능', enemyNear: '적이 주변에 있습니다',
       dupEquip: '같은 아이템 2개 이상 장착 불가능', sameLoc: '적이 같은 장소에 있습니다', noPeek: '투시 가능한 지역이 없습니다',
     };
-    const ITEMS = {
-      shield:       { id:'shield', name:'실드', icon:'🛡️', desc:'자신을 방어하는 실드 생성 (공격받을 때만 보임)', def:true, atk:false, eq:false, cont:true },
-      moveBoost:    { id:'moveBoost', name:'이동증가', icon:'💨', desc:'이동 시 이동 거리/횟수 증가', def:true, atk:false, eq:false, cont:true },
-      teleport:     { id:'teleport', name:'텔레포트', icon:'✨', desc:'어디로든 이동 가능 (고정공격 받을 때도 사용 가능)', def:true, atk:false, eq:false, cont:true },
-      energy:       { id:'energy', name:'에너지', icon:'❤️', desc:'자신의 에너지를 채움', def:true, atk:false, eq:false, cont:false },
-      peek:         { id:'peek', name:'투시', icon:'👁️', desc:'안 보이는 셀 1곳을 봄', def:false, atk:true, eq:false, cont:true },
-      amplify:      { id:'amplify', name:'증폭', icon:'⚡', desc:'현재 공격력을 증폭시킴', def:false, atk:true, eq:false, cont:true },
-      freeze:       { id:'freeze', name:'고정', icon:'❄️', desc:'상대방을 2턴 동안 움직이지 못하게 함', def:false, atk:true, eq:false, cont:true },
-      doubleAttack: { id:'doubleAttack', name:'더블', icon:'✌️', desc:'한 곳을 연속해서 2번 공격', def:false, atk:true, eq:true, cont:true },
-      multiAttack:  { id:'multiAttack', name:'멀티', icon:'🎯', desc:'2곳을 한 번에 공격', def:false, atk:true, eq:true, cont:true },
-      fullPeek:     { id:'fullPeek', name:'전체투시', icon:'📡', desc:'전체 안 보이는 셀을 투시', def:false, atk:true, eq:false, cont:false },
-    };
-    const ITEM_LIST = Object.values(ITEMS);
 
     const TURN_TIME_LIMIT = 10; // 원작 한게임 닌자카드 10초 모래시계 턴 타이머
     let state = null, debugEnemy = false, aiTimer = null, turnTimer = null, turnEndDelay = null, cellFx = {}, movingAnim = false, attackAnim = false, lastOppId = null;
@@ -2504,7 +1489,7 @@
           Sound.play('timeout');
           state.interaction = 'none';
           state.pendingMulti = [];
-          state.alert = `⏰ ${cur().name}님 시간 초과로 턴이 종료되었습니다!`;
+          state.alert = `${cur().name}님 시간 초과로 턴이 종료되었습니다.`;
           render();
           turnEndDelay = setTimeout(() => {
             if (state && state.phase === 'playing') endTurn(true);
@@ -2537,9 +1522,10 @@
     }
 
     function resetGame(mode = state ? state.mode : 'vsAi') {
+      if (state && state.phase === 'gameOver' && window.Sound) Sound.unlock();
       if (aiTimer) clearTimeout(aiTimer);
       stopTurnTimer();
-      cellFx = {}; movingAnim = false; attackAnim = false; activeCast = null;
+      cellFx = {}; movingAnim = false; attackAnim = false; activeCast = null; activeHit = null;
       document.querySelectorAll('.atk-stage, .ladder-stage').forEach(el => el.remove());
       const myId = profile.selectedId;
       const oppId = pickRandomOppId(myId);
@@ -2569,37 +1555,6 @@
       return s;
     }
 
-    /* ======================== 캐릭터별 대기·이동·공격 모션 프로필 ======================== */
-    const CAT_MOTIONS = {
-      ninja_nyang:          { idle:'cat-idle-hero',    move:'mover-inner-sneak',   moveSound:'sneak',     moveMsg:'🐾 닌자냥이 은밀하게 발걸음을 옮기는 중...', atk:'shuriken',   atkLabel:'수리검 투척!' },
-      alley_nyang:          { idle:'cat-idle-swagger', move:'mover-inner-swagger', moveSound:'move',      moveMsg:'😼 골목냥이 어깨를 들썩이며 활보하는 중...', atk:'kick',       atkLabel:'제자리 발차기! 발도장 쾅!' },
-      swift_nyang:          { idle:'cat-idle-agile',   move:'mover-inner-dash',    moveSound:'dashMove',  moveMsg:'💨 날쌘냥이 잔상을 남기며 질주하는 중!',     atk:'kunai3',     atkLabel:'표창 3연사!' },
-      foodie_nyang:         { idle:'cat-idle-plump',   move:'mover-inner-waddle',  moveSound:'move',      moveMsg:'🍙 먹보냥이 포동포동 통통 뛰며 이동 중~',   atk:'onigiri3',   atkLabel:'삼각주먹밥 3연타!' },
-      timid_nyang:          { idle:'cat-idle-timid',   move:'mover-inner-timid',   moveSound:'timidMove', moveMsg:'💦 쫄보냥이 바들바들 떨며 종종걸음으로 이동 중...', atk:'timidAwaken', atkLabel:'외투 벗고 냥냥 할퀴기!' },
-      amhaeng_nyang:        { idle:'cat-idle-noble',   move:'mover-inner-swagger', moveSound:'move',      moveMsg:'🏮 암행냥이 망토를 휘날리며 행차하는 중...', atk:'amhaeng',    atkLabel:'암행어사 출두! 병사냥 돌격!' },
-      mummy_nyang:          { idle:'cat-idle-mummy',   move:'mover-inner-mummy',   moveSound:'sneak',     moveMsg:'🧻 미라냥이 어기적어기적 걸어가는 중...',    atk:'bandage',    atkLabel:'붕대 감싸기 파괴!' },
-      thief_nyang:          { idle:'cat-idle-sneak',   move:'mover-inner-sneak',   moveSound:'sneak',     moveMsg:'💰 도둑냥이 까치발로 살금살금 이동 중...',   atk:'coinThrow',  atkLabel:'황금 동전 연사!' },
-      doggy_nyang:          { idle:'cat-idle-bouncy',  move:'mover-inner-bounce',  moveSound:'move',      moveMsg:'🐾 개냥이가 폴짝폴짝 신나게 뛰어가는 중!',   atk:'dogScratch', atkLabel:'파다닥 문 긁어 열기!' },
-      pirate_nyang:         { idle:'cat-idle-swagger', move:'mover-inner-swagger', moveSound:'move',      moveMsg:'🏴‍☠️ 해적냥이 씩씩하게 갑판을 누비는 중!',     atk:'cannon',     atkLabel:'해적 대포알 발사!' },
-      shadow_nyang:         { idle:'cat-idle-agile',   move:'mover-inner-dash',    moveSound:'dashMove',  moveMsg:'🌑 그림자냥이 어둠 속으로 스며드는 중...',   atk:'kunai3',     atkLabel:'그림자 암살 연격!' },
-      wind_nyang:           { idle:'cat-idle-agile',   move:'mover-inner-dash',    moveSound:'dashMove',  moveMsg:'🍃 풍운냥이 바람을 타고 이동 중...',        atk:'shuriken',   atkLabel:'질풍 발도참!' },
-      arcane_nyang:         { idle:'cat-idle-float',   move:'mover-inner-sneak',   moveSound:'sneak',     moveMsg:'🔮 비술냥이 부적과 함께 스르륵 이동 중...',  atk:'talisman3',  atkLabel:'비술 부적 3연폭!' },
-      sphinx_nyang:         { idle:'cat-idle-noble',   move:'mover-inner-swagger', moveSound:'move',      moveMsg:'👑 스핑크스냥이 도도하게 걸어가는 중...',    atk:'sunRay',     atkLabel:'파라오 태양광선!' },
-      guardian_nyang:       { idle:'cat-idle-noble',   move:'mover-inner-swagger', moveSound:'move',      moveMsg:'🛡️ 수호냥이 묵직하게 전진하는 중...',       atk:'kick',       atkLabel:'팔각 방패 돌진!' },
-      devil_nyang:          { idle:'cat-idle-bouncy',  move:'mover-inner-bounce',  moveSound:'dashMove',  moveMsg:'😈 악마냥이 낄낄대며 날아가는 중!',          atk:'cannon',     atkLabel:'악마 삼지창 화구!' },
-      angel_nyang:          { idle:'cat-idle-float',   move:'mover-inner-bounce',  moveSound:'move',      moveMsg:'👼 천사냥이 날개를 펄럭이며 이동 중~',      atk:'starFall',   atkLabel:'별빛 성광 낙하!' },
-      white_tiger_nyang:    { idle:'cat-idle-hero',    move:'mover-inner-dash',    moveSound:'dashMove',  moveMsg:'🐯 백호냥이 신수의 기세로 도약 중!',         atk:'clawSlash',  atkLabel:'백호 발톱 3연참!' },
-      illusion_nyang:       { idle:'cat-idle-float',   move:'mover-inner-sneak',   moveSound:'sneak',     moveMsg:'🌸 환영냥이 꽃잎과 함께 사라지는 중...',    atk:'petals',     atkLabel:'벚꽃 부채 회오리!' },
-      chrono_nyang:         { idle:'cat-idle-float',   move:'mover-inner-dash',    moveSound:'dashMove',  moveMsg:'⏳ 시공냥이 시간 틈새로 이동 중...',        atk:'sunRay',     atkLabel:'시공 포탈 붕괴!' },
-      dracula_nyang:        { idle:'cat-idle-float',   move:'mover-inner-dash',    moveSound:'sneak',     moveMsg:'🦇 드라쿨라냥이 망토를 펄럭이며 활강 중...', atk:'bats',       atkLabel:'흡혈 박쥐 떼 돌격!' },
-      phoenix_nyang:        { idle:'cat-idle-float',   move:'mover-inner-dash',    moveSound:'dashMove',  moveMsg:'🔥 불사조냥이 불꽃을 흩날리며 비행 중!',    atk:'cannon',     atkLabel:'불사조 화염 폭발!' },
-      primordial_nyang:     { idle:'cat-idle-float',   move:'mover-inner-bounce',  moveSound:'move',      moveMsg:'✨ 태초냥이 별빛 오라와 함께 부유 중...',   atk:'starFall',   atkLabel:'창세 성운 폭발!' },
-      thunder_punish_nyang: { idle:'cat-idle-hero',    move:'mover-inner-dash',    moveSound:'dashMove',  moveMsg:'⚡ 천벌냥이 번개를 두르고 질주 중!',         atk:'thunder',    atkLabel:'뇌신 천벌 낙뢰!' },
-      dimension_nyang:      { idle:'cat-idle-float',   move:'mover-inner-dash',    moveSound:'dashMove',  moveMsg:'🌌 차원이동냥이 공간 균열을 건너는 중...',  atk:'clawSlash',  atkLabel:'차원 균열 절단!' },
-    };
-    function getCatMotion(id) {
-      return CAT_MOTIONS[id] || CAT_MOTIONS.ninja_nyang;
-    }
 
     // ======================== 방법 1(2x2 시트) + 방법 2(25종 공용 손발 사다리/걷기) 하이브리드 이동 엔진 ========================
     // assets/images/cats_anim/<id>_move.png 시트가 준비된 캐릭터는 자동으로 2x2 스프라이트 시트 우선 재생!
@@ -2689,9 +1644,11 @@
       const motion = getCatMotion(catObj.id);
       const isDash = !isLadderMove && (motion.move === 'mover-inner-dash');
 
-      // 시트 우선 여부 확인 (방법 1)
-      const sheetUrl = _animSheetReady[catObj.id] || (ANIM_SHEET_IDS.has(catObj.id) ? `../assets/images/cats_anim/${catObj.id}_move.png` : '');
-      const useSheet = Boolean(sheetUrl);
+      // 3단계 표준 1×N 스프라이트 스트립 우선 확인 (climb 4f / walk 4f), 없으면 기존 2x2 시트 폴백
+      const stripCfg = window.AnimEngine ? AnimEngine.getSheet(catObj.id, isLadderMove ? 'climb' : 'walk') : null;
+      const sheetUrl = !stripCfg ? (_animSheetReady[catObj.id] || (ANIM_SHEET_IDS.has(catObj.id) ? `../assets/images/cats_anim/${catObj.id}_move.png` : '')) : '';
+      const useStrip = Boolean(stripCfg);
+      const useSheet = Boolean(!useStrip && sheetUrl);
 
       // 사다리 오르내리기 & 살금살금 까치발 걷기 모두 한 걸음씩 천천히 조심스럽게 이동하는 리듬!
       const rungSteps = isLadderMove
@@ -2724,8 +1681,8 @@
           </svg>`;
       }
 
-      // 정면 상체고정 시트(닌자냥)는 방향 전환 시 몸이 확 뒤집히지 않고 정면 자세에서 발만 살금살금 이동!
-      const flipX = (!isLadderMove && !useSheet && dx < 0) ? -1 : 1;
+      // 표준 반측면 walk 스트립은 왼쪽 이동 시 자연스럽게 좌우 반전! (사다리는 뒷모습 고정)
+      const flipX = (!isLadderMove && (useStrip || !useSheet) && dx < 0) ? -1 : 1;
 
       movingAnim = true;
       if (isDash) Sound.play('dashMove');
@@ -2734,7 +1691,9 @@
       const stage = document.createElement('div');
       stage.className = 'ladder-stage';
 
-      const initialInner = useSheet
+      const initialInner = useStrip
+        ? `<div class="anim-sheet-frame" id="animFrameEl" style="background-image:url('${stripCfg.url}');background-size:${stripCfg.frames * 100}% 100%;background-position:0% 50%;"></div>`
+        : useSheet
         ? `<div class="anim-sheet-frame" id="animFrameEl" style="background-image:url('${sheetUrl}');background-position:0% ${isLadderMove ? '100%' : '0%'};"></div>`
         : `<div class="hybrid-mover-wrap" id="hybridMoverEl">
              <div class="hybrid-body-wrap">${survivorCatSvg(catObj, 48, false, true)}</div>
@@ -2807,7 +1766,9 @@
           if (stepIdx !== lastStepIdx) {
             lastStepIdx = stepIdx;
             Sound.play(isGoingUp ? 'ladderStepUp' : 'ladderStepDown');
-            if (useSheet && frameEl) {
+            if (useStrip && frameEl) {
+              AnimEngine.setSpriteFrame(frameEl, stepIdx % stripCfg.frames, stripCfg.frames);
+            } else if (useSheet && frameEl) {
               frameEl.style.backgroundPosition = `${phase === 0 ? '0%' : '100%'} 100%`;
             } else if (limbsHostEl) {
               limbsHostEl.innerHTML = buildClimbLimbsSvg(catObj, phase);
@@ -2817,8 +1778,8 @@
           const pullEffort = Math.sin(Math.min(1, localU / 0.76) * Math.PI);
           const swayDeg = (phase === 0 ? -4.5 : 4.5) * (0.4 + 0.6 * pullEffort);
           const bobY = (isGoingUp ? -2.2 : 1.8) * pullEffort;
-          if (useSheet && frameEl) {
-            frameEl.style.transform = `translateY(${bobY.toFixed(1)}px) rotate(${swayDeg.toFixed(1)}deg)`;
+          if ((useStrip || useSheet) && frameEl) {
+            frameEl.style.transform = `translateY(${bobY.toFixed(1)}px) rotate(${(useStrip ? swayDeg * 0.45 : swayDeg).toFixed(1)}deg)`;
           } else if (hybridWrapEl) {
             hybridWrapEl.style.transform = `translateY(${bobY.toFixed(1)}px) rotate(${swayDeg.toFixed(1)}deg) scaleY(${(1 - 0.04 * pullEffort).toFixed(3)})`;
           }
@@ -2850,7 +1811,9 @@
             lastStepIdx = stepIdx;
             if (!isDash) Sound.play('walkStep');
             spawnDust(cx, cy);
-            if (useSheet && frameEl) {
+            if (useStrip && frameEl) {
+              AnimEngine.setSpriteFrame(frameEl, stepIdx % stripCfg.frames, stripCfg.frames);
+            } else if (useSheet && frameEl) {
               frameEl.style.backgroundPosition = `${phase === 0 ? '0%' : '100%'} 0%`;
             } else if (limbsHostEl) {
               limbsHostEl.innerHTML = buildWalkFeetSvg(catObj, phase);
@@ -2858,7 +1821,7 @@
           }
 
           // 상체는 똑바로 고정(translateY=0, 엎드림 없음) — 발만 번갈아 디딜 때 아주 미세한 좌우 균형만!
-          if (useSheet && frameEl) {
+          if ((useStrip || useSheet) && frameEl) {
             frameEl.style.transform = 'none';
           } else if (hybridWrapEl) {
             const lean = isDash ? 'skewX(-12deg)' : 'none';
@@ -2920,7 +1883,7 @@
         state.interaction = 'none';
         state.status = `${cur().name}님 이동 중`;
         state.alert = (isLadder && movingCat.id !== 'timid_nyang' && mInfo.move !== 'mover-inner-dash')
-          ? '🪜 문 뒤 숨은 사다리를 타고 은밀하게 이동 중...'
+          ? '문 뒤 숨은 사다리를 타고 은밀하게 이동 중...'
           : mInfo.moveMsg;
         playStealthMove(fromPos, pos, movingCat, () => {
           cur().pos = pos;
@@ -3022,6 +1985,7 @@
     }
 
     let activeCast = null;
+    let activeHit = null;
 
     /* ======================== 캐릭터별 시그니처 공격 & 문 파괴 연출 엔진 ======================== */
     const ATK_SVG = {
@@ -3122,7 +2086,14 @@
       });
     }
 
-    function spawnImpactFlash(stage, x, y, color = '#fde047') {
+    let _currentAttackIntensity = 'light';
+
+    function spawnImpactFlash(stage, x, y, color = '#fde047', intensity = _currentAttackIntensity) {
+      const sceneEl = document.querySelector('.scene');
+      if (window.VfxEngine) {
+        VfxEngine.spawnCartoonImpact(sceneEl, stage, x, y, color, intensity);
+        return;
+      }
       const fl = document.createElement('div');
       fl.className = 'atk-impact-flash';
       fl.style.left = `${x}px`;
@@ -3131,7 +2102,10 @@
       stage.appendChild(fl);
     }
 
-    function flyProjectile(stage, x1, y1, x2, y2, innerHtml, durMs, spin = false, arcLift = 0) {
+    function flyProjectile(stage, x1, y1, x2, y2, innerHtml, durMs, spin = false, arcLift = 0, trailColor = '#fde047') {
+      if (window.VfxEngine) {
+        VfxEngine.spawnProjectileTrail(stage, x1, y1, x2, y2, durMs, trailColor, arcLift);
+      }
       const p = document.createElement('div');
       p.className = 'atk-proj';
       p.style.setProperty('--dur', `${durMs}ms`);
@@ -3176,115 +2150,55 @@
       stage.className = 'atk-stage';
       sceneEl.appendChild(stage);
 
-      // 닌자냥 전용: 대기 자세에서 화면 전환·깜빡임 없이 그대로 팔을 들어 수리검을 쥐고 자연스럽게 투척하는 연속 액터!
-      const useSeamlessNinjaThrow = Boolean(revealAttacker && attacker.cat.id === 'ninja_nyang' && motion.atk === 'shuriken');
-
-      if (revealAttacker && !useSeamlessNinjaThrow) {
-        const castCls = motion.atk === 'timidAwaken'
-          ? 'casting-timid-awaken'
-          : (motion.atk === 'kick'
-            ? 'casting-alley-kick'
-            : (motion.atk === 'amhaeng' ? 'casting-amhaeng' : 'casting-throw'));
-        activeCast = { pos: { ...attacker.pos }, cls: castCls };
-        const roomAnim = document.querySelector(`#board .room[data-r="${attacker.pos.r}"][data-c="${attacker.pos.c}"] .room-cat-anim`);
-        if (roomAnim) roomAnim.classList.add(castCls);
-        setTimeout(() => { activeCast = null; }, 1150);
-      }
-
-      // 닌자냥 연속 수리검 투척: 0~280ms 수리검 꺼내 팔 들어올림 -> 280~420ms 팔 앞으로 휘둘러 360ms 시점 손끝에서 수리검 발사 -> 420~820ms 빈손 대기 복귀
+      // 3단계 표준 공격 시트(4프레임)가 있으면 우선 재생, 아니면 팔 잘린 단면 없이 깔끔한 3박자 바디 투척 연출!
+      const atkStripCfg = (revealAttacker && window.AnimEngine) ? AnimEngine.getSheet(attacker.cat.id, 'attack') : null;
+      const useStripAttack = Boolean(atkStripCfg);
       let releasePt = fromPt;
       let releaseDelayMs = 0;
-      if (useSeamlessNinjaThrow) {
+
+      if (useStripAttack) {
         const roomEl = document.querySelector(`#board .room[data-r="${attacker.pos.r}"][data-c="${attacker.pos.c}"]`);
+        const firstTo = targets.length ? getRoomCenter(targets[0]) : null;
+        const flipLeft = Boolean(fromPt && firstTo && firstTo.x < fromPt.x);
         if (roomEl) {
           const sr = sceneEl.getBoundingClientRect();
           const rr = roomEl.getBoundingClientRect();
-          const actorSize = 52;
+          const actorSize = 54;
           const actorLeft = rr.left - sr.left + rr.width / 2 - actorSize / 2;
           const actorTop = rr.bottom - sr.top - 1 - actorSize;
 
-          // 정적 방 캐릭터만 정확히 같은 프레임에 숨겨 깜빡임·화면 전환감 ZERO!
           activeCast = { pos: { ...attacker.pos }, cls: '', hideStatic: true };
           const staticWrap = roomEl.querySelector('.room-cat-wrap');
           if (staticWrap) staticWrap.style.visibility = 'hidden';
 
-          const actor = document.createElement('div');
-          actor.style.cssText = `position:absolute;left:${actorLeft}px;top:${actorTop}px;width:${actorSize}px;height:${actorSize}px;transform-origin:50% 100%;z-index:27;pointer-events:none;`;
-          const shX = (330 / 512) * actorSize;
-          const shY = ((278 + 33) / 512) * actorSize;
-          const armW = (180 / 512) * actorSize;
-          const pivOff = (44 / 512) * actorSize;
+          const actorHost = document.createElement('div');
+          actorHost.style.cssText = `position:absolute;left:${actorLeft}px;top:${actorTop}px;width:${actorSize}px;height:${actorSize}px;z-index:27;pointer-events:none;`;
+          stage.appendChild(actorHost);
 
-          actor.innerHTML = `
-            <div id="ninjaArmPivot" style="position:absolute;left:${shX}px;top:${shY}px;width:0;height:0;transform-origin:0 0;">
-              <img src="${NINJA_RIG_ASSETS.arm}" style="position:absolute;left:${-pivOff}px;top:${-pivOff}px;width:${armW}px;height:${armW}px;display:block;pointer-events:none;" />
-              <div id="ninjaHeldShuriken" style="position:absolute;left:${armW * 0.44}px;top:${armW * 0.25}px;width:16px;height:16px;margin-left:-8px;margin-top:-8px;opacity:0;transform:scale(0.25);">${ATK_SVG.shuriken('#f8fafc')}</div>
-            </div>
-            <img src="${NINJA_RIG_ASSETS.torso}" style="position:absolute;inset:0;width:${actorSize}px;height:${actorSize}px;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.42));" />`;
-          stage.appendChild(actor);
-
-          const armPivotEl = actor.querySelector('#ninjaArmPivot');
-          const heldShEl = actor.querySelector('#ninjaHeldShuriken');
-          const throwTotalMs = 820;
-          const releaseAtMs = 355;
-          releaseDelayMs = releaseAtMs;
-          releasePt = { x: actorLeft + shX + 10, y: actorTop + shY - 6 };
-
-          const t0 = performance.now();
-          function tickThrow(now) {
-            if (!actor.isConnected) return;
-            const elapsed = now - t0;
-            let armDeg = 0, bodyDeg = 0, shOpacity = 0, shScale = 0.25, shSpin = 0;
-
-            if (elapsed < 270) {
-              // 1단계: 빈손 대기(0도) -> 팔을 위로 자연스럽게 들어올리며 수리검 꺼내 쥠 (-78도)
-              const u = elapsed / 270;
-              const e = 1 - Math.pow(1 - u, 2.4);
-              armDeg = -78 * e;
-              bodyDeg = -7.5 * e;
-              shOpacity = Math.min(1, u * 1.8);
-              shScale = 0.3 + 0.85 * e;
-              shSpin = u * 150;
-            } else if (elapsed < 420) {
-              // 2단계: 팔을 앞으로 힘차게 휘둘러 투척 (-78도 -> +48도)
-              const u = (elapsed - 270) / 150;
-              const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-              armDeg = -78 + 126 * e;
-              bodyDeg = -7.5 + 16.5 * e;
-              if (elapsed < releaseAtMs) {
-                shOpacity = 1;
-                shScale = 1.15;
-                shSpin = 150 + u * 260;
-              } else {
-                shOpacity = 0;
-              }
-            } else {
-              // 3단계: 빈 팔이 원래 정면 대기 자세(+48도 -> 0도)로 부드럽게 복귀
-              const u = Math.min(1, (elapsed - 420) / (throwTotalMs - 420));
-              const e = 1 - Math.pow(1 - u, 2.2);
-              armDeg = 48 * (1 - e);
-              bodyDeg = 9 * (1 - e);
-              shOpacity = 0;
-            }
-
-            actor.style.transform = `rotate(${bodyDeg.toFixed(1)}deg)`;
-            if (armPivotEl) armPivotEl.style.transform = `rotate(${armDeg.toFixed(1)}deg)`;
-            if (heldShEl) {
-              heldShEl.style.opacity = String(shOpacity.toFixed(2));
-              heldShEl.style.transform = `scale(${shScale.toFixed(2)}) rotate(${shSpin.toFixed(0)}deg)`;
-            }
-
-            if (elapsed < throwTotalMs) {
-              requestAnimationFrame(tickThrow);
-            } else {
-              actor.remove();
-              activeCast = null;
-              const curRoomWrap = document.querySelector(`#board .room[data-r="${attacker.pos.r}"][data-c="${attacker.pos.c}"] .room-cat-wrap`);
-              if (curRoomWrap) curRoomWrap.style.visibility = '';
-            }
-          }
-          requestAnimationFrame(tickThrow);
+          releaseDelayMs = 220;
+          releasePt = { x: actorLeft + (flipLeft ? 10 : actorSize - 10), y: actorTop + actorSize * 0.48 };
+          AnimEngine.playAttackStrip(actorHost, attacker.cat.id, actorSize, flipLeft, null, () => {
+            actorHost.remove();
+            activeCast = null;
+            const curRoomWrap = document.querySelector(`#board .room[data-r="${attacker.pos.r}"][data-c="${attacker.pos.c}"] .room-cat-wrap`);
+            if (curRoomWrap) curRoomWrap.style.visibility = '';
+          });
         }
+      } else if (revealAttacker) {
+        const castCls = motion.atk === 'timidAwaken'
+          ? 'casting-timid-awaken'
+          : (motion.atk === 'kick'
+            ? 'casting-alley-kick'
+            : (motion.atk === 'amhaeng'
+              ? 'casting-amhaeng'
+              : (attacker.cat.id === 'ninja_nyang' ? 'casting-ninja-3beat' : 'casting-throw')));
+        if (attacker.cat.id === 'ninja_nyang' && motion.atk === 'shuriken') {
+          releaseDelayMs = 230;
+        }
+        activeCast = { pos: { ...attacker.pos }, cls: castCls };
+        const roomAnim = document.querySelector(`#board .room[data-r="${attacker.pos.r}"][data-c="${attacker.pos.c}"] .room-cat-anim`);
+        if (roomAnim) roomAnim.classList.add(castCls);
+        setTimeout(() => { activeCast = null; }, 920);
       }
 
       // 원작 한게임 영상(00:06~00:07, 00:31~00:34) 페이스에 맞춘 묵직하고 선명한 공격 속도!
@@ -3307,7 +2221,7 @@
           setTimeout(() => {
             if (!stage.isConnected) return;
             Sound.play('shuriken');
-            flyProjectile(stage, sx, sy, tx, ty, ATK_SVG.shuriken('#f1f5f9'), flyMs, true);
+            flyProjectile(stage, sx, sy, tx, ty, ATK_SVG.shuriken('#f1f5f9'), flyMs, true, 0, '#38bdf8');
           }, releaseDelayMs);
           setTimeout(() => {
             spawnImpactFlash(stage, tx, ty, '#38bdf8');
@@ -3360,7 +2274,7 @@
             setTimeout(() => {
               const ex = tx + ox, ey = ty + oy;
               const ang = Math.atan2(ey - sy, ex - sx) * (180 / Math.PI);
-              flyProjectile(stage, sx, sy, ex, ey, ATK_SVG.kunai(), 260, false);
+              flyProjectile(stage, sx, sy, ex, ey, ATK_SVG.kunai(), 260, false, 0, '#2dd4bf');
               setTimeout(() => {
                 Sound.play('kunaiStick');
                 joltRoom(cell);
@@ -3389,7 +2303,7 @@
           offsets.forEach(([ox, oy], idx) => {
             setTimeout(() => {
               Sound.play('onigiriPop');
-              flyProjectile(stage, sx, sy, tx + ox, ty + oy, ATK_SVG.onigiri(), 380, true, 36);
+              flyProjectile(stage, sx, sy, tx + ox, ty + oy, ATK_SVG.onigiri(), 380, true, 36, '#fde68a');
               setTimeout(() => {
                 joltRoom(cell);
                 spawnParticles(stage, tx + ox, ty + oy, [
@@ -3467,7 +2381,7 @@
           const call = document.createElement('div');
           call.className = 'atk-callout';
           call.style.left = `${mx}px`; call.style.top = `${my - 22}px`;
-          call.textContent = '⚡ 암행어사 출두요!!';
+          call.innerHTML = `${uiIcon('amplify', 14)} 암행어사 출두요!!`;
           stage.appendChild(call);
 
           const starts = [
@@ -3493,7 +2407,7 @@
             setTimeout(() => {
               spawnImpactFlash(stage, tx, ty, '#facc15');
               spawnParticles(stage, tx, ty, [
-                { html:'💨', px:-24, py:10 }, { html:'💥', px:0, py:-10 }, { html:'💨', px:24, py:10 }
+                { html:uiIcon('smoke', 22), px:-24, py:10 }, { html:uiIcon('boom', 24), px:0, py:-10 }, { html:uiIcon('smoke', 22), px:24, py:10 }
               ]);
               Sound.play('doorBreak');
               onDoorBreak(cell);
@@ -3510,7 +2424,7 @@
           Sound.play('bandage');
           [-12, 0, 12].forEach((off, i) => {
             setTimeout(() => {
-              flyProjectile(stage, sx, sy, tx, ty + off, ATK_SVG.bandageStrip(), 320, false);
+              flyProjectile(stage, sx, sy, tx, ty + off, ATK_SVG.bandageStrip(), 320, false, 0, '#f5ebd1');
             }, i * 95);
           });
           setTimeout(() => {
@@ -3542,11 +2456,11 @@
           coinOffsets.forEach(([ox, oy], idx) => {
             setTimeout(() => {
               Sound.play('coinThrow');
-              flyProjectile(stage, sx, sy, tx + ox, ty + oy, ATK_SVG.goldCoin(), 350, true, 18);
+              flyProjectile(stage, sx, sy, tx + ox, ty + oy, ATK_SVG.goldCoin(), 350, true, 18, '#facc15');
               setTimeout(() => {
                 joltRoom(cell);
                 spawnParticles(stage, tx + ox, ty + oy, [
-                  { html:'✨', px:(idx%2?14:-14), py:-14 }
+                  { html:uiIcon('sparkle', 16), px:(idx%2?14:-14), py:-14 }
                 ]);
                 if (idx === coinOffsets.length - 1) {
                   spawnImpactFlash(stage, tx, ty, '#facc15');
@@ -3595,8 +2509,8 @@
               mk.innerHTML = ATK_SVG.dogScratchMark(idx % 2 === 1);
               stage.appendChild(mk);
               spawnParticles(stage, tx, ty + 4, [
-                { html:'💨', px:(idx%2?20:-20), py:-10 },
-                { html:'🐾', px:(idx%2?-14:14), py:-18, pr:'20deg' }
+                { html:uiIcon('smoke', 18), px:(idx%2?20:-20), py:-10 },
+                { html:uiIcon('paw', 16), px:(idx%2?-14:14), py:-18, pr:'20deg' }
               ]);
             }, t);
           });
@@ -3612,7 +2526,7 @@
             const inner = dog.firstElementChild;
             if (inner) inner.className = 'atk-doggy-happy';
             spawnParticles(stage, tx, ty - 10, [
-              { html:'💛', px:-18, py:-24 }, { html:'✨', px:18, py:-22 }
+              { html:uiIcon('heartGold', 18), px:-18, py:-24 }, { html:uiIcon('sparkle', 16), px:18, py:-22 }
             ]);
           }, 1020);
           setTimeout(() => {
@@ -3625,7 +2539,7 @@
           impactDelay = 680;
           stageLife = 1700;
           Sound.play('cannon');
-          flyProjectile(stage, sx, sy, tx, ty, ATK_SVG.cannonball(), 650, true, 42);
+          flyProjectile(stage, sx, sy, tx, ty, ATK_SVG.cannonball(), 650, true, 42, '#f97316');
           setTimeout(() => {
             spawnImpactFlash(stage, tx, ty, '#f97316');
             triggerFx(cell, {type:'flame'}, 1150);
@@ -3640,7 +2554,7 @@
           [[-12,-8],[12,-6],[0,10]].forEach(([ox,oy], idx) => {
             setTimeout(() => {
               Sound.play('kunaiStick');
-              flyProjectile(stage, sx, sy, tx + ox, ty + oy, ATK_SVG.talisman(), 360, true, 18);
+              flyProjectile(stage, sx, sy, tx + ox, ty + oy, ATK_SVG.talisman(), 360, true, 18, '#c084fc');
             }, idx * 170);
           });
           setTimeout(() => {
@@ -3674,7 +2588,7 @@
           Sound.play('shuriken');
           [0, 1, 2, 3].forEach(i => {
             setTimeout(() => {
-              flyProjectile(stage, sx, sy, tx + (i-1.5)*9, ty + (i%2?8:-8), `<div style="font-size:20px;">🌸</div>`, 460, true, 26);
+              flyProjectile(stage, sx, sy, tx + (i-1.5)*9, ty + (i%2?8:-8), uiIcon('petal', 20), 460, true, 26, '#f472b6');
             }, i * 85);
           });
           setTimeout(() => {
@@ -3690,7 +2604,7 @@
           Sound.play('dashMove');
           [[-10,-10],[10,-4],[0,10]].forEach(([ox,oy], i) => {
             setTimeout(() => {
-              flyProjectile(stage, sx, sy, tx + ox, ty + oy, `<div style="font-size:20px;">🦇</div>`, 440, false, 20);
+              flyProjectile(stage, sx, sy, tx + ox, ty + oy, uiIcon('bat', 22), 440, false, 20, '#ef4444');
             }, i * 115);
           });
           setTimeout(() => {
@@ -3717,7 +2631,7 @@
     }
 
     function execAttack(targets) {
-      const a = cur(), d = opp(), hits = a.equipped.includes('doubleAttack')?2:1, dmg = state.amp?40:20;
+      const a = cur(), d = opp(), hits = a.equipped.includes('doubleAttack')?2:1, ampOn = state.amp, dmg = ampOn?40:20;
       const freezeOn = state.freeze;
       const motion = getCatMotion(a.cat.id);
       a.equipped = a.equipped.filter(x=>x!=='doubleAttack'&&x!=='multiAttack');
@@ -3726,29 +2640,19 @@
 
       let totalAll = 0, anyBlocked = false, anyHit = false, expectedTotalMs = 1500;
 
-      // 캐릭터별 고유 공격 연출 -> 명중 순간 창호지 문 산산조각 파손! (더블은 원작처럼 묵직한 간격 2연타!)
+      // 캐릭터별 고유 공격 연출 -> 명중 순간 물리 문 파괴 + 히트스톱 + 강약 쉐이크/줌인!
       function strikeOnce(waveIdx) {
         if (!state || state.phase === 'gameOver') { attackAnim = false; return 900; }
         targets.forEach(cell => triggerFx(cell, {type:'ring'}, 1250));
         state.alert = `${a.cat.name} — ${motion.atkLabel}`;
         render();
 
-        const impactMs = playCharacterAttackFx(a, targets, (cell, opts) => {
-          if (!state) return;
-          if (opts && opts.gentleOpen) {
-            triggerFx(cell, {type:'smoke'}, 520);
-          } else {
-            shake();
-            triggerFx(cell, {type:'shatter'}, 1250);
-          }
-          state.broken.add(keyOf(cell.r, cell.c));
-          render();
-        });
-
-        let waveDmg = 0, sPos = null;
+        // 이번 웨이브의 결과(적중/증폭/결정타 여부)를 먼저 계산해 강약 연출에 정확히 동기화
+        let waveDmg = 0, sPos = null, waveHit = false;
         for (const cell of targets) {
           if (samePos(d.pos, cell)) {
             anyHit = true;
+            waveHit = true;
             if (d.hasShield) { d.hasShield=false; anyBlocked=true; sPos={...cell}; }
             else {
               const n = Math.max(0, d.energy - dmg);
@@ -3759,22 +2663,84 @@
             }
           }
         }
+        const isKoWave = (d.energy <= 0);
+        const isHeavyWave = !isKoWave && (waveDmg >= 40 || (waveHit && (hits > 1 || targets.length > 1 || waveDmg > 0)));
+        const intensity = isKoWave ? 'ko' : (isHeavyWave ? 'heavy' : 'light');
+        const feelLabel = isKoWave ? '결정타!' : (ampOn && waveDmg > 0 ? '증폭 강타!' : (hits > 1 && waveIdx === 1 && waveDmg > 0 ? '연속 강타!' : ''));
+        _currentAttackIntensity = intensity;
+
+        let feelTriggered = false;
+        const impactMs = playCharacterAttackFx(a, targets, (cell, opts) => {
+          if (!state) return;
+          const sceneEl = document.querySelector('.scene');
+          const shellEl = document.getElementById('gameShell');
+          const pt = getRoomCenter(cell);
+          if (opts && opts.gentleOpen) {
+            triggerFx(cell, {type:'smoke'}, 520);
+            state.broken.add(keyOf(cell.r, cell.c));
+            render();
+          } else {
+            if (window.VfxEngine && sceneEl && pt) {
+              if (pt.el) VfxEngine.flashDoorCrack(pt.el);
+              if (!feelTriggered) {
+                feelTriggered = true;
+                VfxEngine.triggerGameFeel(shellEl, sceneEl, pt, intensity, feelLabel);
+              }
+              setTimeout(() => {
+                if (!state) return;
+                VfxEngine.shatterDoor(sceneEl, pt.x, pt.y, cell.r, intensity);
+                state.broken.add(keyOf(cell.r, cell.c));
+                render();
+              }, 60);
+            } else {
+              shake();
+              triggerFx(cell, {type:'shatter'}, 1250);
+              state.broken.add(keyOf(cell.r, cell.c));
+              render();
+            }
+          }
+        });
+
         state.shieldPos = sPos;
-        if (waveDmg > 0) {
+        if (sPos) {
           setTimeout(() => {
-            if (state) triggerFx(d.pos, {type:'dmg', text:`-${waveDmg}`, color:'#fde047'}, 1450);
-          }, impactMs + 40);
+            if (!state) return;
+            Sound.play('shield');
+            triggerFx(sPos, {type:'dmg', text:'방어!', color:'#7dd3fc', cls:''}, 1250);
+          }, impactMs + 20);
+        }
+        if (waveDmg > 0) {
+          const hitPos = { ...d.pos };
+          const dmgCls = isKoWave ? 'dmg-ko' : (ampOn || hits > 1 ? 'dmg-heavy' : '');
+          setTimeout(() => {
+            if (!state) return;
+            Sound.play(isKoWave ? 'ko' : 'hit');
+            activeHit = { pos: hitPos, phase: 0 };
+            triggerFx(hitPos, {type:'dmg', text:`-${waveDmg}`, color:'#fde047', cls:dmgCls}, 1450);
+            render();
+          }, impactMs + 10);
+          setTimeout(() => {
+            if (!state || !activeHit || !samePos(activeHit.pos, hitPos)) return;
+            activeHit = { pos: hitPos, phase: 1 };
+            render();
+          }, impactMs + 250);
+          setTimeout(() => {
+            if (activeHit && samePos(activeHit.pos, hitPos)) {
+              activeHit = null;
+              if (state) render();
+            }
+          }, impactMs + 640);
         }
         if (anyHit && !a.isAi) state.detectedEnemy = {...d.pos};
 
-        if (d.energy <= 0) {
+        if (isKoWave) {
           setTimeout(() => {
             if (!state) return;
             state.alert = `결정타 적중! ${totalAll} 데미지!`;
             render();
           }, impactMs);
-          setTimeout(() => { attackAnim = false; if (state && state.phase !== 'gameOver') finishMatch(state.curIdx); }, impactMs + 1250);
-          return impactMs + 1250;
+          setTimeout(() => { attackAnim = false; if (state && state.phase !== 'gameOver') finishMatch(state.curIdx); }, impactMs + 1350);
+          return impactMs + 1350;
         }
 
         if (waveIdx + 1 < hits) {
@@ -3852,7 +2818,71 @@
       }, 1350);
     }
 
-    /* ======================== 탕탕특공대 도감 제어 ======================== */
+    /* ======================== 수호 닌자 도감 & 숨김 개발자 패널 제어 ======================== */
+    let _lastPreviewId = null;
+    let _lastStatusText = '';
+    let _devTapCount = 0;
+    let _devTapTimer = null;
+
+    function tapDevTrigger() {
+      _devTapCount++;
+      clearTimeout(_devTapTimer);
+      if (_devTapCount >= 5) {
+        _devTapCount = 0;
+        openDevPanel();
+        return;
+      }
+      _devTapTimer = setTimeout(() => { _devTapCount = 0; }, 1400);
+    }
+
+    function openDevPanel() {
+      const ov = document.getElementById('devOverlay');
+      if (!ov) return;
+      syncDevPanelUi();
+      ov.classList.add('show');
+    }
+    function closeDevPanel() {
+      const ov = document.getElementById('devOverlay');
+      if (ov) ov.classList.remove('show');
+    }
+    function syncDevPanelUi() {
+      const btn = document.getElementById('devEnemyBtn');
+      if (btn) {
+        btn.classList.toggle('active', debugEnemy);
+        btn.innerHTML = `${uiIcon('eye', 15)} 적 투시 ${debugEnemy ? 'ON' : 'OFF'}`;
+      }
+    }
+    function toggleDebugEnemy() {
+      debugEnemy = !debugEnemy;
+      syncDevPanelUi();
+      render();
+    }
+    function resetProfileData() {
+      const starters = CATS.filter(c => c.tier === 'basic').map(c => c.id);
+      profile = { coins: 150, unlocked: starters, selectedId: 'ninja_nyang' };
+      previewId = 'ninja_nyang';
+      saveProfile();
+      closeDevPanel();
+      resetGame();
+      showUpdateToast('프로필을 초기화했습니다.', 'check');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+        const ov = document.getElementById('devOverlay');
+        if (ov && ov.classList.contains('show')) closeDevPanel();
+        else openDevPanel();
+      }
+    });
+
+    function hydrateStaticIcons() {
+      document.querySelectorAll('[data-ico]').forEach((el) => {
+        const name = el.getAttribute('data-ico');
+        const sz = Number(el.getAttribute('data-sz')) || 16;
+        el.innerHTML = uiIcon(name, sz);
+      });
+    }
+
     function selectCard(id) { Sound.unlock(); Sound.play('click'); previewId = id; renderCodex(); }
     function equipOrUnlock() {
       const c = getCat(previewId), t = TIERS[c.tier];
@@ -3869,28 +2899,46 @@
       const eqCat = getCat(profile.selectedId);
 
       document.getElementById('svTopAvatar').innerHTML = survivorCatSvg(eqCat, 34, true);
+      const ownedSub = document.getElementById('svOwnedSub');
+      if (ownedSub) ownedSub.textContent = `보유 수호냥 ${profile.unlocked.length} / ${CATS.length}`;
       document.getElementById('svCoins').textContent = profile.coins.toLocaleString();
       document.getElementById('svHeroStage').style.background = t.stage;
-      document.getElementById('svHeroArt').innerHTML = survivorCatSvg(c, 162, false);
+
+      const heroArtEl = document.getElementById('svHeroArt');
+      const heroIdleSprite = window.AnimEngine ? AnimEngine.renderSpriteHtml(c.id, 'idle', 162) : null;
+      heroArtEl.innerHTML = heroIdleSprite || survivorCatSvg(c, 162, false);
+      heroArtEl.classList.toggle('has-sprite-idle', Boolean(heroIdleSprite));
+      if (_lastPreviewId !== c.id) {
+        _lastPreviewId = c.id;
+        heroArtEl.classList.remove('pop-in');
+        void heroArtEl.offsetWidth;
+        heroArtEl.classList.add('pop-in');
+      }
+
       document.getElementById('svHeroName').textContent = c.name;
-      document.getElementById('svHeroTier').textContent = `${t.label} (${t.mark})`;
-      document.getElementById('svHeroDesc').innerHTML = `${c.concept}<br/><span style="color:#fde68a;">• ${c.guide}</span>`;
+      document.getElementById('svHeroTier').textContent = `${t.label} · ${t.mark}`;
+      const traits = (c.guide || '').split('·').map(s => s.trim()).filter(Boolean).slice(0, 3);
+      document.getElementById('svHeroDesc').innerHTML =
+        `<div>${c.concept}</div>` +
+        (traits.length ? `<div class="sv-traits-row">${traits.map(tr => `<span class="sv-trait-chip">${tr}</span>`).join('')}</div>` : '');
 
       let cta = '';
-      if (isEq) cta = `<button class="sv-big-btn equipped" disabled>✓ 선택됨 (대표 닌자냥)</button>`;
-      else if (owned) cta = `<button class="sv-big-btn green" onclick="equipOrUnlock()">대표 캐릭터 선택</button>`;
-      else cta = `<button class="sv-big-btn gold" ${canBuy?'':'disabled'} onclick="equipOrUnlock()">🪙 ${t.price} 냥 잠금해제</button>`;
+      if (isEq) cta = `<button class="sv-big-btn equipped" disabled>${uiIcon('check', 16)} 대표 닌자냥 출전 중</button>`;
+      else if (owned) cta = `<button class="sv-big-btn green" onclick="equipOrUnlock()">${uiIcon('paw', 16)} 대표 캐릭터로 출전</button>`;
+      else cta = `<button class="sv-big-btn gold" ${canBuy?'':'disabled'} onclick="equipOrUnlock()">${uiIcon('coin', 16)} ${t.price} 냥 해금</button>`;
       document.getElementById('svCtaRow').innerHTML = cta;
 
-      const filters = [{id:'all', label:'전체(25)', bg:'#475569'}, ...Object.values(TIERS).map(x=>({id:x.id, label:`${x.label}(${CATS.filter(k=>k.tier===x.id).length})`, bg:x.bg}))];
+      const filters = [{id:'all', label:`전체 ${CATS.length}`, bg:'#4c2f1b'}, ...Object.values(TIERS).map(x=>({id:x.id, label:`${x.label} ${CATS.filter(k=>k.tier===x.id).length}`, bg:x.bg}))];
       document.getElementById('svFilterRow').innerHTML = filters.map(f=>`<button class="sv-filter ${tierFilter===f.id?'active':''}" style="background:${f.bg};" onclick="tierFilter='${f.id}';renderCodex();">${f.label}</button>`).join('');
 
       const list = tierFilter === 'all' ? CATS : CATS.filter(x => x.tier === tierFilter);
-      document.getElementById('svGrid').innerHTML = list.map(item => {
+      document.getElementById('svGrid').innerHTML = list.map((item, idx) => {
         const ti = TIERS[item.tier], isOwn = profile.unlocked.includes(item.id), isAct = profile.selectedId === item.id, isSel = item.id === previewId;
+        const delayMs = Math.min(idx * 18, 220);
         return `
-          <div class="sv-card ${isSel?'selected':''} ${isOwn?'':'locked'}" style="background:${ti.bg};" onclick="selectCard('${item.id}')">
-            ${isAct ? '<span class="sv-card-equipped">선택됨</span>' : ''}
+          <div class="sv-card ${isSel?'selected':''} ${isOwn?'':'locked'}" style="background:${ti.bg};animation-delay:${delayMs}ms;" onclick="selectCard('${item.id}')">
+            ${!isOwn ? `<span class="sv-card-lock-badge">${uiIcon('lock', 12)}</span>` : ''}
+            ${isAct ? '<span class="sv-card-equipped">출전</span>' : ''}
             <span class="sv-card-badge">${ti.mark}</span>
             ${survivorCatSvg(item, 84, true)}
             <div class="sv-card-name">${item.name}</div>
@@ -3899,13 +2947,18 @@
     }
 
     function toggleMode() { resetGame(state.mode==='vsAi'?'local2P':'vsAi'); }
-    function toggleBgm() { document.getElementById('bgmBtn').classList.toggle('muted', !Sound.toggleBgm()); }
+    function toggleBgm() {
+      const on = Sound.toggleBgm();
+      document.getElementById('bgmBtn').classList.toggle('muted', !on);
+      const ico = document.getElementById('bgmIco');
+      if (ico) ico.innerHTML = uiIcon(on ? 'music' : 'musicOff', 16);
+    }
     function openItemSheet(cat) {
       if (state.phase!=='playing'||state.aiThinking) return;
       const p = cur(), list = cat==='defense'?ITEM_LIST.filter(i=>i.def):cat==='attack'?ITEM_LIST.filter(i=>i.atk):ITEM_LIST.filter(i=>i.eq);
       document.getElementById('itemSheetBody').innerHTML =
-        `<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong style="color:#fde047;">${cat==='defense'?'방어':cat==='attack'?'공격':'장착'} 아이템</strong><button class="mini-btn" onclick="closeItemSheet()">닫기</button></div>` +
-        list.map(i=>`<div class="item-row ${(p.inv[i.id]||0)<=0?'disabled':''}" onclick="${(p.inv[i.id]||0)>0?`useItem('${i.id}')`:''}"><div style="font-size:20px;">${i.icon}</div><div style="flex:1;"><strong style="font-size:12.5px;">${i.name}</strong><div style="font-size:11px;color:#cbd5e1;">${i.desc}</div></div><strong style="color:#fde047;">x${p.inv[i.id]||0}</strong></div>`).join('');
+        `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="font-family:var(--font-display);font-size:15px;color:#fde047;">${cat==='defense'?'방어':cat==='attack'?'공격':'장착'} 아이템</strong><button class="mini-btn" onclick="closeItemSheet()">닫기</button></div>` +
+        list.map(i=>`<div class="item-row ${(p.inv[i.id]||0)<=0?'disabled':''}" onclick="${(p.inv[i.id]||0)>0?`useItem('${i.id}')`:''}"><div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;">${uiIcon(i.iconKey, 24)}</div><div style="flex:1;"><strong style="font-family:var(--font-display);font-size:13px;">${i.name}</strong><div style="font-size:11px;color:#d7c7ad;">${i.desc}</div></div><strong style="font-family:var(--font-display);color:#fde047;">x${p.inv[i.id]||0}</strong></div>`).join('');
       document.getElementById('itemOverlay').classList.add('show');
     }
     function closeItemSheet() { document.getElementById('itemOverlay').classList.remove('show'); }
@@ -3913,9 +2966,9 @@
     function renderMiniSlots(id, ids, isEq=false) {
       const p = viewer();
       document.getElementById(id).innerHTML = [0,1,2].map(idx => {
-        if (isEq) return p.equipped[idx] ? `<div class="mini-slot filled">${ITEMS[p.equipped[idx]].icon}</div>` : `<div class="mini-slot"></div>`;
+        if (isEq) return p.equipped[idx] ? `<div class="mini-slot filled">${uiIcon(ITEMS[p.equipped[idx]].iconKey, 18)}</div>` : `<div class="mini-slot"></div>`;
         const av = ids.filter(k=>(p.inv[k]||0)>0), k = av[idx];
-        return k ? `<div class="mini-slot filled">${ITEMS[k].icon}<span class="slot-cnt">${p.inv[k]}</span></div>` : `<div class="mini-slot"></div>`;
+        return k ? `<div class="mini-slot filled">${uiIcon(ITEMS[k].iconKey, 18)}<span class="slot-cnt">${p.inv[k]}</span></div>` : `<div class="mini-slot"></div>`;
       }).join('');
     }
 
@@ -3924,19 +2977,30 @@
       const canAct = state.phase==='playing' && !state.aiThinking && !movingAnim && !attackAnim;
       updateTurnTimerUi();
       document.getElementById('modeBtn').textContent = state.mode==='vsAi'?'AI':'2P';
-      document.getElementById('statusBar').textContent = state.status;
-      document.getElementById('vsAv1').innerHTML = `<div style="width:34px;height:34px;border-radius:8px;overflow:hidden;border:2px solid #141722;background:${TIERS[p1.cat.tier].bg};">${survivorCatSvg(p1.cat, 32, true)}</div>`;
-      document.getElementById('vsAv2').innerHTML = `<div style="width:34px;height:34px;border-radius:8px;overflow:hidden;border:2px solid #141722;background:${TIERS[p2.cat.tier].bg};">${survivorCatSvg(p2.cat, 32, true)}</div>`;
+      const statusEl = document.getElementById('statusBar');
+      statusEl.textContent = state.status;
+      if (_lastStatusText !== state.status) {
+        _lastStatusText = state.status;
+        statusEl.classList.remove('pulse-pop');
+        void statusEl.offsetWidth;
+        statusEl.classList.add('pulse-pop');
+      }
+      document.getElementById('vsAv1').innerHTML = `<div style="width:34px;height:34px;border-radius:8px;overflow:hidden;border:2px solid #140c07;background:${TIERS[p1.cat.tier].bg};">${survivorCatSvg(p1.cat, 32, true)}</div>`;
+      document.getElementById('vsAv2').innerHTML = `<div style="width:34px;height:34px;border-radius:8px;overflow:hidden;border:2px solid #140c07;background:${TIERS[p2.cat.tier].bg};">${survivorCatSvg(p2.cat, 32, true)}</div>`;
       document.getElementById('vsName1').textContent = p1.name;
       document.getElementById('vsName2').textContent = p2.name;
       document.getElementById('vsHp1').textContent = `HP ${p1.energy}/100`;
       document.getElementById('vsHp2').textContent = `HP ${p2.energy}/100`;
+      const hpBar1 = document.getElementById('vsHpBar1');
+      const hpBar2 = document.getElementById('vsHpBar2');
+      if (hpBar1) hpBar1.style.width = `${Math.max(0, Math.min(100, p1.energy))}%`;
+      if (hpBar2) hpBar2.style.width = `${Math.max(0, Math.min(100, p2.energy))}%`;
       document.getElementById('vsP1').className = 'vs-card' + (state.curIdx===0&&state.phase==='playing'?' active-p1':'');
       document.getElementById('vsP2').className = 'vs-card' + (state.curIdx===1&&state.phase==='playing'?' active-p2':'');
 
       const vIdx = viewerIdx(), meP = viewer(), enP = otherPlayer();
       const mov = getMovable(), rev = state.revealed[vIdx];
-      let html = '<div class="pagoda-roof-top"></div>';
+      let html = `<div class="pagoda-roof-top"><span class="roof-ornament">${uiIcon('shachihoko', 24)}</span></div>`;
       for (let r=0; r<BOARD_SIZE; r++) {
         html += `<div class="pagoda-floor f${r}">`;
         for (let col=0; col<BOARD_SIZE; col++) {
@@ -3958,26 +3022,33 @@
           else if (state.pendingMulti.some(t=>samePos(t,p))) cls.push('purple-frame');
           else if (state.interaction==='selectAttack') cls.push('red-frame');
 
+          function renderRoomCat(catObj, cellPos) {
+            const isHit = Boolean(activeHit && samePos(activeHit.pos, cellPos));
+            const hideForCast = Boolean(activeCast && activeCast.hideStatic && samePos(activeCast.pos, cellPos));
+            const castCls = (activeCast && !activeCast.hideStatic && samePos(activeCast.pos, cellPos)) ? (' ' + activeCast.cls) : '';
+            if (isHit) {
+              const hitSpr = window.AnimEngine ? AnimEngine.renderStaticFrameHtml(catObj.id, 'hit', activeHit.phase, 54) : null;
+              return `<div class="room-floor-shadow"></div><div class="room-cat-wrap"><div class="room-cat-anim hit-react">${hitSpr || survivorCatSvg(catObj, 52, false, true)}</div></div>`;
+            }
+            const idleSpr = window.AnimEngine ? AnimEngine.renderSpriteHtml(catObj.id, 'idle', 54) : null;
+            const idleCls = idleSpr ? 'has-sprite-idle' : getCatMotion(catObj.id).idle;
+            return `<div class="room-floor-shadow"></div><div class="room-cat-wrap" style="${hideForCast ? 'visibility:hidden;' : ''}"><div class="room-cat-anim ${idleCls}${castCls}">${idleSpr || survivorCatSvg(catObj, 52, false, true)}</div></div>`;
+          }
+
           let innerChar = '';
           let outerHud = '';
           if (showMeChar) {
-            const idleCls = getCatMotion(meP.cat.id).idle;
-            const hideForCast = Boolean(activeCast && activeCast.hideStatic && samePos(activeCast.pos, p));
-            const castCls = (activeCast && !activeCast.hideStatic && samePos(activeCast.pos, p)) ? (' ' + activeCast.cls) : '';
-            innerChar = `<div class="room-floor-shadow"></div><div class="room-cat-wrap" style="${hideForCast ? 'visibility:hidden;' : ''}"><div class="room-cat-anim ${idleCls}${castCls}">${survivorCatSvg(meP.cat, 52, false, true)}</div></div>`;
+            innerChar = renderRoomCat(meP.cat, p);
             outerHud = `<div class="foot-hp-bar"><div class="foot-hp-fill" style="width:${meP.energy}%;"></div></div>${(state.curIdx===vIdx && state.headBubble)?`<div class="head-bubble">${state.headBubble}</div>`:''}`;
           } else if (isEn) {
-            const idleCls = getCatMotion(enP.cat.id).idle;
-            const hideForCast = Boolean(activeCast && activeCast.hideStatic && samePos(activeCast.pos, p));
-            const castCls = (activeCast && !activeCast.hideStatic && samePos(activeCast.pos, p)) ? (' ' + activeCast.cls) : '';
-            innerChar = `<div class="room-floor-shadow"></div><div class="room-cat-wrap" style="${hideForCast ? 'visibility:hidden;' : ''}"><div class="room-cat-anim ${idleCls}${castCls}">${survivorCatSvg(enP.cat, 52, false, true)}</div></div>`;
+            innerChar = renderRoomCat(enP.cat, p);
             outerHud = `<div class="foot-hp-bar"><div class="foot-hp-fill" style="width:${enP.energy}%;"></div></div>`;
           }
           let fxHtml = '';
           for (const fx of (cellFx[k]||[])) {
             if (fx.type==='ring') fxHtml += `<div class="fx-target-ring"></div>`;
             else if (fx.type==='flame') fxHtml += `<div class="fx-flame-orb"></div>`;
-            else if (fx.type==='cloud') fxHtml += `<div class="fx-cloud-pop">☁️</div>`;
+            else if (fx.type==='cloud') fxHtml += `<div class="fx-cloud-pop">${uiIcon('cloud', 34)}</div>`;
             else if (fx.type==='beam') fxHtml += `<div class="fx-beam" style="background:linear-gradient(90deg,${fx.color},#fff,${fx.color});"></div>`;
             else if (fx.type==='shatter') {
               const shards = [
@@ -3988,10 +3059,10 @@
               ];
               fxHtml += `<div class="fx-shatter">${shards.map(([sx,sy,sr,sc])=>`<span class="fx-shard" style="--sx:${sx};--sy:${sy};--sr:${sr};background:${sc};"></span>`).join('')}</div>`;
             }
-            else if (fx.type==='smoke') fxHtml += `<div class="fx-smoke">💨</div>`;
-            else if (fx.type==='dmg') fxHtml += `<div class="fx-dmg" style="color:${fx.color};">${fx.text}</div>`;
+            else if (fx.type==='smoke') fxHtml += `<div class="fx-smoke">${uiIcon('smoke', 24)}</div>`;
+            else if (fx.type==='dmg') fxHtml += `<div class="fx-dmg ${fx.cls || ''}" style="color:${fx.color};">${fx.text}</div>`;
           }
-          html += `<div class="${cls.join(' ')}" data-r="${r}" data-c="${col}" onclick="onCellClick(${r},${col})"><div class="room-clip"><div class="room-back"></div>${isOrb?'<div class="purple-orb"></div>':''}${innerChar}<div class="door-l"></div><div class="door-r"></div></div>${outerHud}${samePos(state.shieldPos,p)?'<div class="fx-shield">🛡️</div>':''}${fxHtml}</div>`;
+          html += `<div class="${cls.join(' ')}" data-r="${r}" data-c="${col}" onclick="onCellClick(${r},${col})"><div class="room-clip"><div class="room-back"></div>${isOrb?'<div class="purple-orb"></div>':''}${innerChar}<div class="door-l"></div><div class="door-r"></div></div>${outerHud}${samePos(state.shieldPos,p)?`<div class="fx-shield">${uiIcon('shield', 22)}</div>`:''}${fxHtml}</div>`;
         }
         html += '</div>';
         if (r < BOARD_SIZE - 1) html += `<div class="pagoda-eave e${r}"></div>`;
@@ -4014,15 +3085,17 @@
       if (state.phase==='gameOver') {
         const w = state.players[state.winnerIdx];
         const l = state.players[state.winnerIdx === 0 ? 1 : 0];
+        const winSpr = window.AnimEngine ? AnimEngine.renderSpriteHtml(w.cat.id, 'win', 124) : null;
+        const loseSpr = window.AnimEngine ? AnimEngine.renderSpriteHtml(l.cat.id, 'lose', 86) : null;
         ovb.innerHTML = `
-          <div style="background:#2d190d;border:4px solid #e5b74d;border-radius:16px;padding:14px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.75);">
-            <div style="font-size:19px;font-weight:900;color:#fde68a;margin-bottom:6px;text-shadow:0 2px 0 #000;">🏯 ${w.name}님 승리!!</div>
+          <div class="win-dialog" style="background:linear-gradient(180deg,#381f10,#1f1108);border:4px solid #f3c142;border-radius:18px;padding:15px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,0.78);">
+            <div style="font-family:var(--font-display);font-size:20px;font-weight:700;color:#fef08a;margin-bottom:6px;text-shadow:0 2px 0 #140c07;display:flex;align-items:center;justify-content:center;gap:6px;">${uiIcon('trophy', 22)} ${w.name}님 승리!!</div>
             <div class="tatami-win-stage">
-              <div class="tatami-win-loser">${survivorCatSvg(l.cat, 76, false)}</div>
-              <div class="tatami-win-winner">${survivorCatSvg(w.cat, 118, false)}</div>
+              <div class="tatami-win-loser ${loseSpr ? 'has-sprite-lose' : ''}">${loseSpr || survivorCatSvg(l.cat, 76, false)}</div>
+              <div class="tatami-win-winner ${winSpr ? 'has-sprite-win' : ''}">${winSpr || survivorCatSvg(w.cat, 118, false)}</div>
             </div>
-            <div style="margin:8px 0 10px;font-size:13px;font-weight:900;color:#fde047;">🪙 승리 보상 +${state.lastReward} 엽전 획득!</div>
-            <button class="sv-big-btn green" style="width:100%;" onclick="resetGame()">다시 대결하기</button>
+            <div style="margin:9px 0 11px;font-family:var(--font-display);font-size:14px;color:#fde047;display:flex;align-items:center;justify-content:center;gap:5px;">${uiIcon('coin', 17)} 승리 보상 +${state.lastReward} 냥 획득</div>
+            <button class="sv-big-btn green" style="width:100%;" onclick="resetGame()">${uiIcon('refresh', 16)} 다시 대결하기</button>
           </div>`;
         ov.classList.add('show');
       } else ov.classList.remove('show');
@@ -4030,6 +3103,44 @@
       renderCodex();
     }
 
+    function initAmbientScene() {
+      const host = document.getElementById('sceneAmbient');
+      if (!host || host.dataset.ready) return;
+      host.dataset.ready = '1';
+      let html = '';
+      // 천천히 떨어지는 벚꽃잎 7장
+      const petals = [
+        { left: '8%',  dur: '11.5s', delay: '-2s',   drift: '28px',  sc: '0.95' },
+        { left: '22%', dur: '13.2s', delay: '-6.5s', drift: '-22px', sc: '0.82' },
+        { left: '38%', dur: '10.8s', delay: '-9s',   drift: '32px',  sc: '1.05' },
+        { left: '54%', dur: '12.6s', delay: '-4s',   drift: '-26px', sc: '0.88' },
+        { left: '72%', dur: '11.2s', delay: '-7.5s', drift: '20px',  sc: '0.96' },
+        { left: '86%', dur: '14.0s', delay: '-1.2s', drift: '-30px', sc: '0.78' },
+        { left: '94%', dur: '12.0s', delay: '-10s',  drift: '-18px', sc: '0.9'  },
+      ];
+      petals.forEach((p) => {
+        html += `<span class="ambient-petal" style="left:${p.left};--dur:${p.dur};--delay:${p.delay};--drift:${p.drift};--sc:${p.sc};"></span>`;
+      });
+      // 은은한 달빛 반딧불·먼지 입자 8개
+      const dusts = [
+        { left: '12%', top: '24%', dur: '6.2s', delay: '-1s',   dx: '8px',  dy: '-16px' },
+        { left: '28%', top: '14%', dur: '7.4s', delay: '-3.2s', dx: '-10px', dy: '-14px' },
+        { left: '46%', top: '18%', dur: '8.1s', delay: '-5s',   dx: '12px', dy: '-20px' },
+        { left: '66%', top: '12%', dur: '6.8s', delay: '-2.1s', dx: '-8px', dy: '-12px' },
+        { left: '84%', top: '26%', dur: '7.6s', delay: '-4.4s', dx: '10px', dy: '-18px' },
+        { left: '16%', top: '76%', dur: '8.5s', delay: '-6s',   dx: '14px', dy: '-22px' },
+        { left: '88%', top: '72%', dur: '7.0s', delay: '-2.8s', dx: '-12px', dy: '-18px' },
+        { left: '50%', top: '86%', dur: '9.0s', delay: '-4s',   dx: '9px',  dy: '-16px' },
+      ];
+      dusts.forEach((d) => {
+        html += `<span class="ambient-dust" style="left:${d.left};top:${d.top};--dur:${d.dur};--delay:${d.delay};--dx:${d.dx};--dy:${d.dy};"></span>`;
+      });
+      host.innerHTML = html;
+    }
+
+    hydrateStaticIcons();
+    initAmbientScene();
+    window.addEventListener('DOMContentLoaded', hydrateStaticIcons);
     resetGame('vsAi');
 
     // ======================== 모바일 앱 탭 & 무재설치 자동 업데이트 엔진 ========================
@@ -4043,10 +3154,10 @@
     }
 
     let _toastTimer = null;
-    function showUpdateToast(msg, ms = 2400) {
+    function showUpdateToast(msg, iconName = '', ms = 2400) {
       const el = document.getElementById('updateToast');
       if (!el) return;
-      el.textContent = msg;
+      el.innerHTML = (iconName ? uiIcon(iconName, 15) + ' ' : '') + msg;
       el.classList.add('show');
       clearTimeout(_toastTimer);
       _toastTimer = setTimeout(() => el.classList.remove('show'), ms);
@@ -4058,7 +3169,7 @@
 
     async function checkLiveUpdate(manual = false) {
       if (_checkingUpdate || location.protocol === 'file:') {
-        if (manual && location.protocol === 'file:') showUpdateToast('로컬 미리보기 모드입니다.');
+        if (manual && location.protocol === 'file:') showUpdateToast('로컬 미리보기 모드입니다.', 'check');
         return;
       }
       _checkingUpdate = true;
@@ -4072,13 +3183,13 @@
         if (!_loadedVersion) {
           _loadedVersion = remoteVer;
           localStorage.setItem(APP_VERSION_KEY, remoteVer);
-          if (manual) showUpdateToast('✅ 최신 버전입니다 (' + remoteVer.slice(-6) + ')');
+          if (manual) showUpdateToast('최신 버전입니다 (' + remoteVer.slice(-6) + ')', 'check');
           return;
         }
 
         if (remoteVer !== _loadedVersion) {
           localStorage.setItem(APP_VERSION_KEY, remoteVer);
-          showUpdateToast('✨ 새 업데이트 적용 중...', 3000);
+          showUpdateToast('새 업데이트 적용 중...', 'sparkle', 3000);
           if ('caches' in window) {
             const keys = await caches.keys();
             await Promise.all(keys.map((k) => caches.delete(k)));
@@ -4092,10 +3203,10 @@
             location.replace(url.toString());
           }, 450);
         } else if (manual) {
-          showUpdateToast('✅ 이미 최신 버전입니다 (' + remoteVer.slice(-6) + ')');
+          showUpdateToast('이미 최신 버전입니다 (' + remoteVer.slice(-6) + ')', 'check');
         }
       } catch (e) {
-        if (manual) showUpdateToast('⚠️ 네트워크 연결을 확인해주세요');
+        if (manual) showUpdateToast('네트워크 연결을 확인해주세요', 'warn');
       } finally {
         _checkingUpdate = false;
       }
@@ -4114,11 +3225,29 @@
     setInterval(() => checkLiveUpdate(false), 60000);
   </script>
 
+  <!-- 숨김 개발자 테스트 패널 (로고 5회 연속 클릭 또는 Shift+D) -->
+  <div class="dev-overlay" id="devOverlay" onclick="if(event.target===this) closeDevPanel()">
+    <div class="dev-dialog">
+      <div class="dev-header">
+        <div class="dev-title"><span data-ico="wrench" data-sz="17"></span> 개발자 테스트 메뉴</div>
+        <button class="mini-btn" onclick="closeDevPanel()" aria-label="닫기"><span data-ico="close" data-sz="13"></span></button>
+      </div>
+      <div class="dev-grid">
+        <button class="dev-btn" onclick="addCoins(500); showUpdateToast('엽전 +500 지급', 'coin');"><span data-ico="coin" data-sz="15"></span> 엽전 +500</button>
+        <button class="dev-btn" onclick="unlockAll(); showUpdateToast('25종 전체 해금 완료', 'unlock');"><span data-ico="unlock" data-sz="15"></span> 25종 해금</button>
+        <button class="dev-btn" id="devEnemyBtn" onclick="toggleDebugEnemy()"><span data-ico="eye" data-sz="15"></span> 적 투시 OFF</button>
+        <button class="dev-btn" onclick="closeDevPanel(); finishMatch(0);"><span data-ico="trophy" data-sz="15"></span> 승리 체험</button>
+        <button class="dev-btn" style="grid-column:1 / -1;" onclick="resetProfileData()"><span data-ico="refresh" data-sz="15"></span> 보유·엽전 프로필 초기화</button>
+      </div>
+      <div class="dev-hint">상단 로고 또는 "천수각 대결" 배지를 5회 연속 탭하거나 Shift+D로 언제든 열고 닫을 수 있습니다.</div>
+    </div>
+  </div>
+
   <div class="update-toast" id="updateToast"></div>
   <nav class="mobile-tab-bar" id="mobileTabBar" aria-label="모바일 하단 메뉴">
-    <button class="mobile-tab-btn active" id="tabBtnGame" onclick="switchMobileTab('game')">⚔️ 대결</button>
-    <button class="mobile-tab-btn" id="tabBtnCodex" onclick="switchMobileTab('codex')">🐱 닌자 도감</button>
-    <button class="mobile-tab-btn sync-btn" onclick="checkLiveUpdate(true)" title="최신 버전 확인">🔄 최신</button>
+    <button class="mobile-tab-btn active" id="tabBtnGame" onclick="switchMobileTab('game')"><span data-ico="crossedSwords" data-sz="16"></span> 대결</button>
+    <button class="mobile-tab-btn" id="tabBtnCodex" onclick="switchMobileTab('codex')"><span data-ico="cat" data-sz="16"></span> 닌자 도감</button>
+    <button class="mobile-tab-btn sync-btn" onclick="checkLiveUpdate(true)" title="최신 버전 확인"><span data-ico="refresh" data-sz="15"></span> 최신</button>
   </nav>
 </body>
 </html>

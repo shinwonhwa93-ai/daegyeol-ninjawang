@@ -1,0 +1,343 @@
+/* ============================================================================
+   대결 닌자냥 — 2단계 천수각 보드 & 배경 2D 에셋화 통합 스타일시트
+   - 밤하늘 보름달 일러스트 + 낙화(벚꽃잎)·달빛 입자
+   - 청록 기와 지붕(투명 PNG) + 층간 기와 처마 + 성곽 석축 2D 텍스처
+   - 창호지 미닫이문(금박/아이보리/청회) + 어두운 목재 빈 방 + 부서진 문틀 잔해
+   - 승리 화면 다다미·금병풍 일러스트 + 숨 쉬는 타일 상태(발자국/과녁/투시) 오버레이
+   ============================================================================ */
+
+/* ── 1. 달빛 밤하늘 2D 배경 일러스트 + 낙화 파티클 레이어 ─────────────────── */
+.scene {
+  position: relative;
+  overflow: hidden;
+  padding: 9px 9px 12px;
+  background-color: #0b1121;
+  background-image:
+    linear-gradient(180deg, rgba(11, 17, 33, 0.22) 0%, rgba(11, 17, 33, 0.05) 38%, rgba(11, 17, 33, 0.42) 100%),
+    url('../assets/images/board/night_sky_bg.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.scene-ambient-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.ambient-petal {
+  position: absolute;
+  top: -18px;
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 C17 6 20 11.5 18 17.5 C16.5 21 12 22 12 22 C12 22 7.5 21 6 17.5 C4 11.5 7 6 12 3 Z' fill='%23f9a8d4' stroke='%239d174d' stroke-width='1.5'/%3E%3Cpath d='M12 3 L10.8 7 L12 5.6 L13.2 7 Z' fill='%23fdf2f8'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: ambientPetalFall var(--dur, 11s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+@keyframes ambientPetalFall {
+  0%   { transform: translate3d(0, -10px, 0) rotate(0deg) scale(var(--sc, 1)); opacity: 0; }
+  12%  { opacity: 0.82; }
+  50%  { transform: translate3d(var(--drift, 26px), 210px, 0) rotate(170deg) scale(var(--sc, 1)); opacity: 0.72; }
+  88%  { opacity: 0.65; }
+  100% { transform: translate3d(calc(var(--drift, 26px) * 1.4), 450px, 0) rotate(340deg) scale(var(--sc, 1)); opacity: 0; }
+}
+
+.ambient-dust {
+  position: absolute;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef9c3 0%, rgba(254, 240, 138, 0) 75%);
+  opacity: 0;
+  animation: ambientDustFloat var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+@keyframes ambientDustFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0.1; }
+  50%      { transform: translate3d(var(--dx, 10px), var(--dy, -18px), 0) scale(1.25); opacity: 0.85; }
+}
+
+/* ── 2. 천수각 건축 파츠 (청록 기와 지붕 · 층간 처마 · 석축 2D 에셋) ──────── */
+.pagoda-wrap {
+  filter: drop-shadow(0 8px 16px rgba(5, 8, 18, 0.72));
+}
+
+.pagoda-roof-top {
+  width: 94%;
+  height: auto;
+  aspect-ratio: 840 / 380;
+  margin-top: -14px;
+  margin-bottom: -4px;
+  background: url('../assets/images/board/pagoda_roof_top.png') center bottom / contain no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  z-index: 5;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.52));
+}
+.pagoda-roof-top .roof-ornament {
+  display: none !important;
+}
+
+.pagoda-floor {
+  gap: 3.5px;
+  padding: 4px 6px;
+  border-left: 4px solid #2b160a;
+  border-right: 4px solid #2b160a;
+  box-shadow:
+    inset 2px 0 0 rgba(217, 160, 91, 0.28),
+    inset -2px 0 0 rgba(217, 160, 91, 0.28),
+    inset 0 3px 6px rgba(0, 0, 0, 0.45);
+  position: relative;
+  z-index: 2;
+}
+.pagoda-floor.f0 {
+  width: 76%;
+  background: linear-gradient(180deg, #4b2a14 0%, #311a0b 100%);
+  border-color: #d49a38;
+}
+.pagoda-floor.f1 {
+  width: 83%;
+  background: linear-gradient(180deg, #d7cfc1 0%, #bfb5a4 100%);
+}
+.pagoda-floor.f2 {
+  width: 89%;
+  background: linear-gradient(180deg, #4a2a15 0%, #2f190b 100%);
+}
+.pagoda-floor.f3 {
+  width: 95%;
+  background: linear-gradient(180deg, #c2cbd6 0%, #9faab8 100%);
+}
+.pagoda-floor.f4 {
+  width: 100%;
+  background: linear-gradient(180deg, #3c485c 0%, #263042 100%);
+}
+
+.pagoda-eave {
+  height: 15px;
+  background: url('../assets/images/board/pagoda_eave_tile.png') center bottom / 100% 100% no-repeat !important;
+  border: 1.5px solid #0d1f23;
+  border-top-color: #6ab5b2;
+  border-radius: 3px 3px 6px 6px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.56);
+  margin: -1px 0;
+  z-index: 4;
+}
+.pagoda-eave.e0 { width: 87%; }
+.pagoda-eave.e1 { width: 93%; }
+.pagoda-eave.e2 { width: 98%; }
+.pagoda-eave.e3 { width: 102%; }
+
+.pagoda-stone-base {
+  width: 100%;
+  height: 22px;
+  background:
+    linear-gradient(180deg, rgba(10, 14, 24, 0.48) 0%, rgba(10, 14, 24, 0.05) 36%, rgba(10, 14, 24, 0.35) 100%),
+    url('../assets/images/board/pagoda_stone_base.jpg') center / cover no-repeat !important;
+  border: 2px solid #141a26;
+  border-top: 2px solid #2a180c;
+  border-radius: 2px 2px 10px 10px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* ── 3. 방(타일) 상태별 실제 2D 텍스처 (목재 내부 / 창호지 문 / 부서진 문틀) ── */
+.room {
+  border: 2px solid #261308;
+  border-radius: 3px;
+  background: #241309;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.room:hover {
+  filter: brightness(1.08);
+}
+
+.room-back {
+  background:
+    radial-gradient(ellipse at 50% 85%, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.44) 100%),
+    url('../assets/images/board/room_interior_wood.jpg') center / cover no-repeat !important;
+  box-shadow: inset 0 0 0 1.5px rgba(20, 10, 4, 0.72), inset 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* 2짝 창호지 미닫이문 (좌/우 50% 정밀 매핑) */
+.door-l,
+.door-r {
+  background-image: url('../assets/images/board/shoji_door_ivory.jpg') !important;
+  background-size: 200% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: inset 0 0 3px rgba(20, 11, 5, 0.35);
+}
+.door-l {
+  background-position: 0% center !important;
+  border-right: 1px solid rgba(35, 19, 8, 0.75);
+}
+.door-r {
+  background-position: 100% center !important;
+  border-left: 1px solid rgba(35, 19, 8, 0.75);
+}
+
+/* 최상층(1층): 황금 한지 창호지 문 */
+.pagoda-floor.f0 .door-l,
+.pagoda-floor.f0 .door-r {
+  background-image: url('../assets/images/board/shoji_door_gold.jpg') !important;
+}
+
+/* 4~5층: 달빛 청회 한지 창호지 문 */
+.pagoda-floor.f3 .door-l,
+.pagoda-floor.f3 .door-r,
+.pagoda-floor.f4 .door-l,
+.pagoda-floor.f4 .door-r {
+  background-image: url('../assets/images/board/shoji_door_slate.jpg') !important;
+}
+
+/* 문 뒤에 캐릭터가 숨어 있을 때: 따뜻한 등불이 은은히 비치는 반투명 창호지 */
+.room.behind-door .door-l,
+.room.behind-door .door-r {
+  opacity: 0.54;
+  filter: brightness(1.06) contrast(1.06) sepia(0.08);
+}
+.room.behind-door .room-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 62%, rgba(254, 240, 138, 0.24) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* 공격으로 부서진 방: 찢어진 창호지 모서리 + 부러진 나무 문살 잔해 프레임 */
+.room.broken .room-clip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L28 0 L19 10 L10 8 L6 24 L0 29 Z' fill='%23efe1c4' stroke='%233d2110' stroke-width='2.4'/%3E%3Cpath d='M100 0 L72 0 L82 9 L91 7 L94 22 L100 26 Z' fill='%23efe1c4' stroke='%233d2110' stroke-width='2.4'/%3E%3Cpath d='M0 100 L0 74 L9 82 L7 92 L22 95 L26 100 Z' fill='%23e5d2ae' stroke='%233d2110' stroke-width='2.4'/%3E%3Cpath d='M100 100 L100 76 L92 84 L93 92 L78 95 L74 100 Z' fill='%23e5d2ae' stroke='%233d2110' stroke-width='2.4'/%3E%3Cline x1='2' y1='14' x2='17' y2='14' stroke='%23593318' stroke-width='2.2'/%3E%3Cline x1='83' y1='13' x2='98' y2='13' stroke='%23593318' stroke-width='2.2'/%3E%3Crect x='0' y='0' width='100' height='100' fill='none' stroke='%23281408' stroke-width='4'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* ── 4. 승리 화면 다다미·금병풍 2D 일러스트 스테이지 ──────────────────────── */
+.tatami-win-stage {
+  height: 186px;
+  border-radius: 12px;
+  border: 3px solid #f3c142;
+  background:
+    radial-gradient(ellipse at 50% 80%, rgba(254, 240, 138, 0.14) 0%, rgba(18, 10, 5, 0.35) 100%),
+    url('../assets/images/board/win_tatami_stage.jpg') center bottom / cover no-repeat !important;
+  box-shadow: inset 0 0 18px rgba(24, 12, 5, 0.45), 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* ── 5. 타일 상태 표시 고도화 (네온 테두리 제거 → 숨 쉬는 문양 오버레이) ──── */
+.room.green-frame::after,
+.room.red-frame::after,
+.room.gold-frame::after,
+.room.purple-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  z-index: 8;
+  pointer-events: none;
+  border: none !important;
+}
+
+/* 이동 가능 / 시작 방 선택: 비취빛 호흡 글로우 + 발자국 문양 */
+.room.green-frame::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%2386efac' fill-opacity='0.78' stroke='%2311301e' stroke-width='1.5'%3E%3Cellipse cx='15' cy='23' rx='4' ry='5.8' transform='rotate(-12 15 23)'/%3E%3Ccircle cx='12' cy='14' r='1.7'/%3E%3Ccircle cx='15.6' cy='13' r='1.7'/%3E%3Ccircle cx='18.8' cy='14.4' r='1.5'/%3E%3Cellipse cx='25.5' cy='26.2' rx='3.6' ry='5' transform='rotate(14 25.5 26.2)'/%3E%3Ccircle cx='23.2' cy='18.4' r='1.5'/%3E%3Ccircle cx='26.5' cy='17.6' r='1.5'/%3E%3Ccircle cx='29.4' cy='19' r='1.4'/%3E%3C/g%3E%3C/svg%3E") center / 54% 54% no-repeat,
+    radial-gradient(circle at 50% 50%, rgba(52, 211, 153, 0.24) 0%, rgba(16, 185, 129, 0.08) 68%, rgba(74, 222, 128, 0.45) 100%);
+  box-shadow: inset 0 0 0 2px rgba(134, 239, 172, 0.88), inset 0 0 12px rgba(34, 197, 94, 0.45);
+  animation: tileBreathGreen 1.5s ease-in-out infinite;
+}
+@keyframes tileBreathGreen {
+  0%, 100% { opacity: 0.78; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.01); }
+}
+
+/* 공격 대상 선택: 주홍빛 맥동 + 동양 조준 과녁 문양 */
+.room.red-frame::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23fecaca' stroke-opacity='0.88' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='20' cy='20' r='10' stroke='%23ef4444' stroke-width='2.4'/%3E%3Ccircle cx='20' cy='20' r='4.2' stroke='%23fef08a' stroke-width='1.8'/%3E%3Cline x1='20' y1='5' x2='20' y2='12'/%3E%3Cline x1='20' y1='28' x2='20' y2='35'/%3E%3Cline x1='5' y1='20' x2='12' y2='20'/%3E%3Cline x1='28' y1='20' x2='35' y2='20'/%3E%3C/g%3E%3C/svg%3E") center / 60% 60% no-repeat,
+    radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.26) 0%, rgba(185, 28, 28, 0.08) 68%, rgba(248, 113, 113, 0.48) 100%);
+  box-shadow: inset 0 0 0 2px rgba(252, 165, 165, 0.86), inset 0 0 12px rgba(220, 38, 38, 0.48);
+  animation: tileBreathRed 1.25s ease-in-out infinite;
+}
+@keyframes tileBreathRed {
+  0%, 100% { opacity: 0.74; }
+  50%      { opacity: 1; }
+}
+
+/* 투시 대상 선택: 황금빛 후광 + 천리안 부적 눈 문양 */
+.room.gold-frame::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 20 C11 12.5 15.5 10 20 10 C24.5 10 29 12.5 34 20 C29 27.5 24.5 30 20 30 C15.5 30 11 27.5 6 20 Z' fill='%23fef08a' fill-opacity='0.32' stroke='%23fde047' stroke-width='2.2'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%23f59e0b' stroke='%23451a03' stroke-width='1.5'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%23140c07'/%3E%3C/svg%3E") center / 62% 62% no-repeat,
+    radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.25) 0%, rgba(217, 119, 6, 0.08) 70%, rgba(253, 224, 71, 0.52) 100%);
+  box-shadow: inset 0 0 0 2px rgba(254, 240, 138, 0.92), inset 0 0 12px rgba(245, 158, 11, 0.48);
+  animation: tileBreathGold 1.35s ease-in-out infinite;
+}
+@keyframes tileBreathGold {
+  0%, 100% { opacity: 0.78; }
+  50%      { opacity: 1; }
+}
+
+/* 멀티 공격 선택 지정: 보라빛 인술 인장 오버레이 */
+.room.purple-frame::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpolygon points='20,6 34,20 20,34 6,20' fill='%23c084fc' fill-opacity='0.28' stroke='%23e9d5ff' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='4.5' fill='%23fef08a' stroke='%234c1d95' stroke-width='1.6'/%3E%3C/svg%3E") center / 64% 64% no-repeat,
+    radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.34) 0%, rgba(124, 58, 237, 0.14) 70%, rgba(216, 180, 254, 0.58) 100%);
+  box-shadow: inset 0 0 0 2px rgba(233, 213, 255, 0.94), inset 0 0 14px rgba(147, 51, 234, 0.55);
+}
+
+/* ── 6. 3단계 표준 스프라이트 모션 · 피격 플래시 · 넉백 · 승패 연출 ──────── */
+.sprite-strip,
+.sprite-strip-static {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+/* 실제 프레임 시트가 있는 캐릭터는 고무줄 CSS 출렁임 제거 */
+.room-cat-anim.has-sprite-idle {
+  animation: none !important;
+}
+.sv-char-float.has-sprite-idle {
+  animation: none !important;
+}
+.sv-char-float.has-sprite-idle.pop-in {
+  animation: heroPopIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+/* 3박자 수리검 투척 바디 액션 (예비 당김 -> 투척 임팩트 -> 팔로우스루 복귀) */
+.room-cat-anim.casting-ninja-3beat {
+  animation: castNinja3Beat 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+@keyframes castNinja3Beat {
+  0%   { transform: translateX(0) rotate(0deg) scale(1); }
+  28%  { transform: translateX(-6px) rotate(-14deg) scale(0.95); }
+  48%  { transform: translateX(8px) rotate(13deg) scale(1.12); filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.7)); }
+  70%  { transform: translateX(5px) rotate(8deg) scale(1.04); }
+  100% { transform: translateX(0) rotate(0deg) scale(1); filter: none; }
+}
+
+/* 피격 리액션: 0.12초 흰색 피격 플래시 + 뒤로 밀리는 넉백 흔들림 */
+.room-cat-anim.hit-react {
+  animation: catHitKnockback 0.58s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+@keyframes catHitKnockback {
+  0%   { transform: translate(0, 0) scale(1); filter: brightness(3.2) contrast(0.55) drop-shadow(0 0 8px #ffffff); }
+  18%  { transform: translate(-7px, -4px) rotate(-12deg) scale(1.06); filter: brightness(2.6) saturate(0.25) drop-shadow(0 0 8px #fef08a); }
+  38%  { transform: translate(5px, 1px) rotate(6deg) scale(0.96); filter: brightness(1.15); }
+  62%  { transform: translate(-3px, 0) rotate(-3deg) scale(0.99); filter: none; }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); filter: none; }
+}
+
+/* 승리/패배 시트가 있을 때는 고무줄 winBow / 기울이기 제거 */
+.tatami-win-winner.has-sprite-win {
+  animation: none !important;
+}
+.tatami-win-loser.has-sprite-lose {
+  transform: none !important;
+  opacity: 0.96;
+}
+

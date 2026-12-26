@@ -1,0 +1,228 @@
+/* ============================================================================
+   대결 닌자냥 — 4단계 VFX · 히트스톱 · 강약 쉐이크 · 결정타 줌인 · 실드 결계 CSS
+   ============================================================================ */
+
+/* 60fps 강체 물리 문 파편 & 충격파 캔버스 */
+.vfx-physics-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 29;
+}
+
+/* 히트스톱 순간: 보드/파티클 찰나 프리즈 + 미세 명암 펀치 */
+.game-shell.vfx-hitstop {
+  filter: contrast(1.16) brightness(1.08);
+}
+.game-shell.vfx-hitstop .room-cat-anim,
+.game-shell.vfx-hitstop .atk-proj,
+.game-shell.vfx-hitstop .fx-beam {
+  animation-play-state: paused !important;
+}
+
+/* 3단계 연출 강약 화면 흔들림 (일반 / 강공격·적중 / 결정타 KO) */
+.game-shell.shake-light {
+  animation: vfxShakeLight 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes vfxShakeLight {
+  0%, 100% { transform: translate(0, 0); }
+  25%      { transform: translate(-2.5px, 1.5px); }
+  55%      { transform: translate(2.5px, -1.5px); }
+  80%      { transform: translate(-1px, 1px); }
+}
+
+.game-shell.shake-heavy {
+  animation: vfxShakeHeavy 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes vfxShakeHeavy {
+  0%, 100% { transform: translate(0, 0); }
+  16%      { transform: translate(-6px, 3.5px) rotate(-0.5deg); }
+  34%      { transform: translate(6px, -4px) rotate(0.5deg); }
+  54%      { transform: translate(-4.5px, -2px); }
+  74%      { transform: translate(3.5px, 2px); }
+  88%      { transform: translate(-1.5px, 1px); }
+}
+
+.game-shell.shake-ko {
+  animation: vfxShakeKo 0.72s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes vfxShakeKo {
+  0%, 100% { transform: translate(0, 0); }
+  12%      { transform: translate(-9px, 6px) rotate(-1deg); }
+  24%      { transform: translate(9px, -6px) rotate(1deg); }
+  38%      { transform: translate(-7px, -4px) rotate(-0.7deg); }
+  52%      { transform: translate(6px, 4px) rotate(0.6deg); }
+  68%      { transform: translate(-4px, 2px); }
+  84%      { transform: translate(2.5px, -1.5px); }
+}
+
+/* 강공격 & 결정타(KO) 임팩트 줌인 */
+.scene.vfx-zoom-heavy {
+  animation: vfxZoomHeavy 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes vfxZoomHeavy {
+  0%   { transform: scale(1); }
+  24%  { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+.scene.vfx-zoom-ko {
+  animation: vfxZoomKo 1.02s cubic-bezier(0.18, 0.9, 0.28, 1);
+}
+@keyframes vfxZoomKo {
+  0%   { transform: scale(1); }
+  18%  { transform: scale(1.1); filter: brightness(1.18) contrast(1.12); }
+  58%  { transform: scale(1.07); filter: brightness(1.04); }
+  100% { transform: scale(1); filter: none; }
+}
+
+/* 결정타(KO) 코믹 집중선 & 컷인 배너 */
+.vfx-ko-speedlines {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 30;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(254, 240, 138, 0.36) 0deg 3deg,
+    transparent 3deg 11deg,
+    rgba(239, 68, 68, 0.24) 11deg 13.5deg,
+    transparent 13.5deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 28%, black 72%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 28%, black 72%);
+  animation: vfxSpeedlinesFlash 0.95s ease-out forwards;
+}
+@keyframes vfxSpeedlinesFlash {
+  0%   { opacity: 0; transform: scale(1.18) rotate(0deg); }
+  15%  { opacity: 1; transform: scale(1) rotate(5deg); }
+  75%  { opacity: 0.72; transform: scale(1.02) rotate(12deg); }
+  100% { opacity: 0; transform: scale(1.08) rotate(18deg); }
+}
+
+.vfx-ko-banner {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  z-index: 33;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fef08a;
+  padding: 6px 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(185, 28, 28, 0.96) 0%, rgba(105, 16, 16, 0.96) 100%);
+  border: 3px solid #facc15;
+  text-shadow: -2px -2px 0 #140c07, 2px -2px 0 #140c07, -2px 2px 0 #140c07, 2px 2px 0 #140c07, 0 4px 0 #140c07;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.68), 0 0 24px rgba(250, 204, 21, 0.65);
+  animation: vfxKoBannerPop 1.05s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+@keyframes vfxKoBannerPop {
+  0%   { transform: translate(-50%, -50%) scale(2.1) rotate(-8deg); opacity: 0; }
+  22%  { transform: translate(-50%, -50%) scale(1.02) rotate(-2deg); opacity: 1; }
+  78%  { transform: translate(-50%, -50%) scale(1) rotate(-2deg); opacity: 1; }
+  100% { transform: translate(-50%, -62%) scale(0.92) rotate(0deg); opacity: 0; }
+}
+
+.vfx-heavy-tag {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -50%);
+  z-index: 32;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #fef08a;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(194, 65, 12, 0.95), rgba(124, 45, 18, 0.95));
+  border: 2px solid #facc15;
+  text-shadow: 0 2px 0 #140c07;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
+  animation: vfxHeavyTagPop 0.85s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+}
+@keyframes vfxHeavyTagPop {
+  0%   { transform: translate(-50%, -20%) scale(0.5); opacity: 0; }
+  25%  { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  76%  { transform: translate(-50%, -56%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -74%) scale(0.95); opacity: 0; }
+}
+
+/* 2D 카툰 스파이크 임팩트 스타 */
+.vfx-impact-star {
+  position: absolute;
+  pointer-events: none;
+  z-index: 30;
+  filter: drop-shadow(0 0 8px rgba(254, 240, 138, 0.72));
+  animation: vfxImpactStarPop 0.46s cubic-bezier(0.18, 1.25, 0.32, 1) forwards;
+}
+@keyframes vfxImpactStarPop {
+  0%   { transform: scale(0.22) rotate(-24deg); opacity: 1; }
+  34%  { transform: scale(1.16) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1.48) rotate(22deg); opacity: 0; }
+}
+
+/* 투사체 비행 잔상 트레일 */
+.vfx-trail-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 25;
+  background: radial-gradient(circle, #ffffff 0%, var(--tc, #38bdf8) 55%, transparent 100%);
+  box-shadow: 0 0 8px var(--tc, #38bdf8);
+  animation: vfxTrailFade 0.32s ease-out forwards;
+}
+@keyframes vfxTrailFade {
+  0%   { transform: scale(1); opacity: 0.82; }
+  100% { transform: scale(0.2); opacity: 0; }
+}
+
+/* 문 파괴 직전 찰나 충격 균열 플래시 */
+.room.door-crack-flash .door-l,
+.room.door-crack-flash .door-r {
+  filter: brightness(2.1) contrast(1.4) !important;
+}
+
+/* 실드 방어 육각형 청옥 결계 업그레이드 */
+.fx-shield {
+  inset: -2px !important;
+  border-radius: 10px !important;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(186, 230, 253, 0.42) 0%, rgba(14, 165, 233, 0.52) 64%, rgba(2, 132, 199, 0.72) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='21' viewBox='0 0 24 21'%3E%3Cpolygon points='12,1 23,6 23,15 12,20 1,15 1,6' fill='none' stroke='%23e0f2fe' stroke-opacity='0.55' stroke-width='1.2'/%3E%3C/svg%3E") center / 18px 16px repeat !important;
+  border: 2.5px solid #bae6fd !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.85), inset 0 0 12px rgba(224, 242, 254, 0.65) !important;
+  animation: vfxShieldBarrier 1.15s cubic-bezier(0.22, 1.35, 0.36, 1) !important;
+}
+@keyframes vfxShieldBarrier {
+  0%   { transform: scale(0.45); opacity: 0.25; filter: brightness(2); }
+  28%  { transform: scale(1.14); opacity: 1; filter: brightness(1.15); }
+  65%  { transform: scale(1); opacity: 0.96; filter: none; }
+  100% { transform: scale(1.06); opacity: 0.88; }
+}
+
+/* 데미지 숫자 강약 차등 (일반 / 증폭·더블 강공격 / 결정타 KO) */
+.fx-dmg.dmg-heavy {
+  font-size: 22px !important;
+  color: #fb923c !important;
+  animation: dmgFloatHeavy 1.4s cubic-bezier(0.2, 1.4, 0.3, 1) forwards !important;
+}
+.fx-dmg.dmg-ko {
+  font-size: 25px !important;
+  color: #fef08a !important;
+  text-shadow: -2px -2px 0 #7f1d1d, 2px -2px 0 #7f1d1d, -2px 2px 0 #7f1d1d, 2px 2px 0 #7f1d1d, 0 0 12px #ef4444 !important;
+  animation: dmgFloatHeavy 1.5s cubic-bezier(0.2, 1.4, 0.3, 1) forwards !important;
+}
+@keyframes dmgFloatHeavy {
+  0%   { transform: translate(-50%, 10px) scale(0.45) rotate(-8deg); opacity: 0; }
+  20%  { transform: translate(-50%, -8px) scale(1.38) rotate(4deg); opacity: 1; }
+  45%  { transform: translate(-50%, -14px) scale(1.1) rotate(0deg); opacity: 1; }
+  80%  { transform: translate(-50%, -22px) scale(1.06); opacity: 1; }
+  100% { transform: translate(-50%, -32px) scale(0.95); opacity: 0; }
+}
