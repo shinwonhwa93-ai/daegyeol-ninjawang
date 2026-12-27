@@ -1,11 +1,12 @@
 ﻿<#
 .SYNOPSIS
-  대결 닌자냥 — 표준 1×N 스프라이트 시트 누끼·분리·발바닥 정렬 정규화 파이프라인
+  대결 닌자냥 — 초고속 표준 1×N 스프라이트 시트 누끼·2D 연결요소 분리·발바닥 정렬 정규화 파이프라인
 .DESCRIPTION
   순백 배경의 1행×N열(2프레임 또는 4프레임) AI 생성 시트를 입력받아:
   1) 외곽 Flood-Fill로 흰 배경 투명화 + 1px 흰 프린지 페더링
-  2) X축 불투명 픽셀 투영(gap 탐지)으로 N개 프레임을 경계 잘림 없이 자동 분리
-  3) 모든 프레임의 발바닥 기준선(bottom Y) 및 수평 중심(center X)을 정규화하여
+  2) 2D 연결 요소(Connected Components) 분석으로 목도·꼬리·무기가 수평 겹침되어도
+     단 1픽셀도 잘리지 않게 N개 프레임을 정밀 분리 (부득이하게 픽셀 접촉 시 X축 골짜기 폴백)
+  3) 모든 프레임의 발바닥 기준선(bottom Y) 및 수평 중심(center X)을 공통 스케일로 정규화하여
      256×256 셀 기반 표준 1×N 투명 PNG 스트립으로 출력
 #>
 param(
@@ -20,190 +21,381 @@ param(
 
 Add-Type -AssemblyName System.Drawing
 
-$src = [System.Drawing.Bitmap]::FromFile($InputPath)
-$w = $src.Width
-$h = $src.Height
-$rgba = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-$gInit = [System.Drawing.Graphics]::FromImage($rgba)
-$gInit.DrawImage($src, 0, 0, $w, $h)
-$gInit.Dispose()
-$src.Dispose()
+if (-not ('AnimStripProcessorV2' -as [type])) {
+    Add-Type -ReferencedAssemblies 'System.Drawing' -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Runtime.InteropServices;
 
-$rect = New-Object System.Drawing.Rectangle(0, 0, $w, $h)
-$bd = $rgba.LockBits($rect, [System.Drawing.Imaging.ImageLockMode]::ReadWrite, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-$stride = $bd.Stride
-$bytes = New-Object byte[] ($stride * $h)
-[System.Runtime.InteropServices.Marshal]::Copy($bd.Scan0, $bytes, 0, $bytes.Length)
-
-$visited = New-Object bool[] ($w * $h)
-$q = New-Object 'System.Collections.Generic.Queue[int]'
-
-function Enqueue-Bg([int]$px, [int]$py) {
-    if ($px -lt 0 -or $px -ge $w -or $py -lt 0 -or $py -ge $h) { return }
-    $idx = $py * $w + $px
-    if ($visited[$idx]) { return }
-    $off = $py * $stride + $px * 4
-    $b = $bytes[$off]; $g = $bytes[$off + 1]; $r = $bytes[$off + 2]
-    $maxC = [Math]::Max($r, [Math]::Max($g, $b))
-    $minC = [Math]::Min($r, [Math]::Min($g, $b))
-    if ($r -ge 225 -and $g -ge 225 -and $b -ge 225 -and ($maxC - $minC) -le 28) {
-        $visited[$idx] = $true
-        $q.Enqueue($idx)
+public static class AnimStripProcessorV2
+{
+    private class CompInfo
+    {
+        public int Id;
+        public int Area;
+        public int MinX = int.MaxValue, MaxX = -1, MinY = int.MaxValue, MaxY = -1;
+        public double SumX;
+        public double Cx { get { return Area > 0 ? SumX / Area : 0; } }
     }
-}
 
-for ($x = 0; $x -lt $w; $x++) { Enqueue-Bg $x 0; Enqueue-Bg $x ($h - 1) }
-for ($y = 0; $y -lt $h; $y++) { Enqueue-Bg 0 $y; Enqueue-Bg ($w - 1) $y }
-
-while ($q.Count -gt 0) {
-    $cur = $q.Dequeue()
-    $cy = [int][Math]::Floor($cur / $w)
-    $cx = $cur - $cy * $w
-    $off = $cy * $stride + $cx * 4
-    $bytes[$off + 3] = 0
-    Enqueue-Bg ($cx + 1) $cy
-    Enqueue-Bg ($cx - 1) $cy
-    Enqueue-Bg $cx ($cy + 1)
-    Enqueue-Bg $cx ($cy - 1)
-}
-
-# 내부 갇힌 순백 구멍(다리 사이·팔 사이)도 정리: 외곽 배경과 매우 유사한 순백 영역 체크
-for ($y = 1; $y -lt ($h - 1); $y++) {
-    for ($x = 1; $x -lt ($w - 1); $x++) {
-        $idx = $y * $w + $x
-        if (-not $visited[$idx]) {
-            $off = $y * $stride + $x * 4
-            $b = $bytes[$off]; $g = $bytes[$off + 1]; $r = $bytes[$off + 2]
-            $adjBg = $visited[$idx - 1] -or $visited[$idx + 1] -or $visited[$idx - $w] -or $visited[$idx + $w]
-            if ($adjBg -and $r -gt 192 -and $g -gt 192 -and $b -gt 192) {
-                $lum = ($r + $g + $b) / 3.0
-                $alpha = [int][Math]::Max(0, [Math]::Min(255, (242.0 - $lum) * 5.2))
-                $bytes[$off + 3] = [byte]$alpha
+    public static string Process(string inputPath, string outputPath, int frames, int cellSize, double targetFill, int bottomMargin, string alignY)
+    {
+        Bitmap rgba;
+        int w, h;
+        using (var src = new Bitmap(inputPath))
+        {
+            w = src.Width;
+            h = src.Height;
+            rgba = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+            using (var g = Graphics.FromImage(rgba))
+            {
+                g.DrawImage(src, 0, 0, w, h);
             }
+        }
+
+        try
+        {
+            var rect = new Rectangle(0, 0, w, h);
+            var bd = rgba.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            int stride = bd.Stride;
+            byte[] bytes = new byte[stride * h];
+            Marshal.Copy(bd.Scan0, bytes, 0, bytes.Length);
+
+            // 1. 외곽 Flood-Fill 흰 배경 투명화
+            bool[] visited = new bool[w * h];
+            int[] q = new int[w * h];
+            int qHead = 0, qTail = 0;
+
+            Action<int, int> enqueueBg = (px, py) =>
+            {
+                if (px < 0 || px >= w || py < 0 || py >= h) return;
+                int idx = py * w + px;
+                if (visited[idx]) return;
+                int off = py * stride + px * 4;
+                byte b = bytes[off], g = bytes[off + 1], r = bytes[off + 2];
+                byte maxC = Math.Max(r, Math.Max(g, b));
+                byte minC = Math.Min(r, Math.Min(g, b));
+                if (r >= 225 && g >= 225 && b >= 225 && (maxC - minC) <= 28)
+                {
+                    visited[idx] = true;
+                    q[qTail++] = idx;
+                }
+            };
+
+            for (int x = 0; x < w; x++) { enqueueBg(x, 0); enqueueBg(x, h - 1); }
+            for (int y = 0; y < h; y++) { enqueueBg(0, y); enqueueBg(w - 1, y); }
+
+            while (qHead < qTail)
+            {
+                int cur = q[qHead++];
+                int cy = cur / w;
+                int cx = cur - cy * w;
+                bytes[cy * stride + cx * 4 + 3] = 0;
+                enqueueBg(cx + 1, cy);
+                enqueueBg(cx - 1, cy);
+                enqueueBg(cx, cy + 1);
+                enqueueBg(cx, cy - 1);
+            }
+
+            // 1px 경계 흰 프린지 페더링
+            for (int y = 1; y < h - 1; y++)
+            {
+                for (int x = 1; x < w - 1; x++)
+                {
+                    int idx = y * w + x;
+                    if (!visited[idx])
+                    {
+                        bool adj = visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w];
+                        if (adj)
+                        {
+                            int off = y * stride + x * 4;
+                            byte b = bytes[off], g = bytes[off + 1], r = bytes[off + 2];
+                            if (r > 192 && g > 192 && b > 192)
+                            {
+                                double lum = (r + g + b) / 3.0;
+                                int alpha = (int)Math.Max(0, Math.Min(255, (242.0 - lum) * 5.2));
+                                bytes[off + 3] = (byte)alpha;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2. 2D 연결 요소(Connected Components) 분석
+            int[] labels = new int[w * h];
+            var comps = new List<CompInfo>();
+            int nextLabel = 0;
+            int[] cq = new int[w * h];
+
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    int idx = y * w + x;
+                    if (labels[idx] != 0) continue;
+                    if (bytes[y * stride + x * 4 + 3] <= 32) continue;
+
+                    nextLabel++;
+                    var ci = new CompInfo { Id = nextLabel };
+                    int ch = 0, ct = 0;
+                    labels[idx] = nextLabel;
+                    cq[ct++] = idx;
+
+                    while (ch < ct)
+                    {
+                        int cur = cq[ch++];
+                        int cy = cur / w;
+                        int cx = cur - cy * w;
+                        ci.Area++;
+                        ci.SumX += cx;
+                        if (cx < ci.MinX) ci.MinX = cx;
+                        if (cx > ci.MaxX) ci.MaxX = cx;
+                        if (cy < ci.MinY) ci.MinY = cy;
+                        if (cy > ci.MaxY) ci.MaxY = cy;
+
+                        for (int dy = -1; dy <= 1; dy++)
+                        {
+                            int ny = cy + dy;
+                            if (ny < 0 || ny >= h) continue;
+                            for (int dx = -1; dx <= 1; dx++)
+                            {
+                                if (dx == 0 && dy == 0) continue;
+                                int nx = cx + dx;
+                                if (nx < 0 || nx >= w) continue;
+                                int nidx = ny * w + nx;
+                                if (labels[nidx] == 0 && bytes[ny * stride + nx * 4 + 3] > 32)
+                                {
+                                    labels[nidx] = nextLabel;
+                                    cq[ct++] = nidx;
+                                }
+                            }
+                        }
+                    }
+                    comps.Add(ci);
+                }
+            }
+
+            // 면적 순 정렬해 메인 몸체 후보 선택
+            var sortedByArea = new List<CompInfo>(comps);
+            sortedByArea.Sort((a, b) => b.Area.CompareTo(a.Area));
+
+            bool use2dSplit = false;
+            var mainBodies = new List<CompInfo>();
+            if (sortedByArea.Count >= frames)
+            {
+                int largest = sortedByArea[0].Area;
+                for (int i = 0; i < frames; i++)
+                {
+                    if (sortedByArea[i].Area >= largest * 0.25)
+                        mainBodies.Add(sortedByArea[i]);
+                }
+                if (mainBodies.Count == frames)
+                {
+                    mainBodies.Sort((a, b) => a.Cx.CompareTo(b.Cx));
+                    // 4개 메인 몸체가 X축으로 고르게 배치되어 있는지 확인
+                    use2dSplit = true;
+                    for (int i = 1; i < frames; i++)
+                    {
+                        if (mainBodies[i].Cx - mainBodies[i - 1].Cx < (w / (double)(frames * 3)))
+                        {
+                            use2dSplit = false;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            Marshal.Copy(bytes, 0, bd.Scan0, bytes.Length);
+            rgba.UnlockBits(bd);
+
+            var frameBitmaps = new Bitmap[frames];
+            int maxW = 1, maxH = 1;
+            string modeTag;
+
+            if (use2dSplit)
+            {
+                modeTag = "cc2d=" + frames;
+                // 각 연결 요소를 가장 가까운 메인 몸체 프레임에 귀속
+                int[] compToFrame = new int[nextLabel + 1];
+                for (int i = 0; i < compToFrame.Length; i++) compToFrame[i] = -1;
+
+                var fMinX = new int[frames];
+                var fMaxX = new int[frames];
+                var fMinY = new int[frames];
+                var fMaxY = new int[frames];
+                for (int i = 0; i < frames; i++)
+                {
+                    fMinX[i] = int.MaxValue; fMaxX[i] = -1;
+                    fMinY[i] = int.MaxValue; fMaxY[i] = -1;
+                }
+
+                foreach (var c in comps)
+                {
+                    if (c.Area < 16) continue; // 미세 점 노이즈 제거
+                    int bestF = 0;
+                    double bestDist = double.MaxValue;
+                    for (int i = 0; i < frames; i++)
+                    {
+                        double d = Math.Abs(c.Cx - mainBodies[i].Cx);
+                        if (d < bestDist) { bestDist = d; bestF = i; }
+                    }
+                    compToFrame[c.Id] = bestF;
+                    if (c.MinX < fMinX[bestF]) fMinX[bestF] = c.MinX;
+                    if (c.MaxX > fMaxX[bestF]) fMaxX[bestF] = c.MaxX;
+                    if (c.MinY < fMinY[bestF]) fMinY[bestF] = c.MinY;
+                    if (c.MaxY > fMaxY[bestF]) fMaxY[bestF] = c.MaxY;
+                }
+
+                // 프레임별 독립 마스킹 비트맵 생성 (페더링 테두리 1px까지 보존)
+                for (int f = 0; f < frames; f++)
+                {
+                    int x0 = Math.Max(0, fMinX[f] - 1);
+                    int x1 = Math.Min(w - 1, fMaxX[f] + 1);
+                    int y0 = Math.Max(0, fMinY[f] - 1);
+                    int y1 = Math.Min(h - 1, fMaxY[f] + 1);
+                    int fw = Math.Max(1, x1 - x0 + 1);
+                    int fh = Math.Max(1, y1 - y0 + 1);
+                    if (fw > maxW) maxW = fw;
+                    if (fh > maxH) maxH = fh;
+
+                    var fb = new Bitmap(fw, fh, PixelFormat.Format32bppArgb);
+                    var fbd = fb.LockBits(new Rectangle(0, 0, fw, fh), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+                    byte[] fbytes = new byte[fbd.Stride * fh];
+
+                    for (int y = y0; y <= y1; y++)
+                    {
+                        for (int x = x0; x <= x1; x++)
+                        {
+                            int lbl = labels[y * w + x];
+                            bool belongs = (lbl > 0 && compToFrame[lbl] == f);
+                            if (!belongs && bytes[y * stride + x * 4 + 3] > 0)
+                            {
+                                // 페더링 반투명 경계 픽셀은 인접 픽셀이 내 프레임이면 포함
+                                if ((x > 0 && labels[y * w + x - 1] > 0 && compToFrame[labels[y * w + x - 1]] == f) ||
+                                    (x < w - 1 && labels[y * w + x + 1] > 0 && compToFrame[labels[y * w + x + 1]] == f) ||
+                                    (y > 0 && labels[(y - 1) * w + x] > 0 && compToFrame[labels[(y - 1) * w + x]] == f) ||
+                                    (y < h - 1 && labels[(y + 1) * w + x] > 0 && compToFrame[labels[(y + 1) * w + x]] == f))
+                                {
+                                    belongs = true;
+                                }
+                            }
+                            if (belongs)
+                            {
+                                int srcOff = y * stride + x * 4;
+                                int dstOff = (y - y0) * fbd.Stride + (x - x0) * 4;
+                                fbytes[dstOff] = bytes[srcOff];
+                                fbytes[dstOff + 1] = bytes[srcOff + 1];
+                                fbytes[dstOff + 2] = bytes[srcOff + 2];
+                                fbytes[dstOff + 3] = bytes[srcOff + 3];
+                            }
+                        }
+                    }
+                    Marshal.Copy(fbytes, 0, fbd.Scan0, fbytes.Length);
+                    fb.UnlockBits(fbd);
+                    frameBitmaps[f] = fb;
+                }
+            }
+            else
+            {
+                modeTag = "valley=" + frames;
+                int[] colCounts = new int[w];
+                for (int x = 0; x < w; x++)
+                {
+                    int cnt = 0;
+                    for (int y = 0; y < h; y++)
+                        if (bytes[y * stride + x * 4 + 3] > 40) cnt++;
+                    colCounts[x] = cnt;
+                }
+                int[] cuts = new int[frames + 1];
+                cuts[0] = 0;
+                cuts[frames] = w - 1;
+                for (int i = 1; i < frames; i++)
+                {
+                    int ideal = (int)Math.Round((w * i) / (double)frames);
+                    int sr = Math.Max(8, (int)Math.Round(w / (double)(frames * 4)));
+                    int bestX = ideal, bestVal = int.MaxValue;
+                    for (int x = Math.Max(1, ideal - sr); x <= Math.Min(w - 2, ideal + sr); x++)
+                    {
+                        if (colCounts[x] < bestVal) { bestVal = colCounts[x]; bestX = x; }
+                    }
+                    cuts[i] = bestX;
+                }
+                for (int f = 0; f < frames; f++)
+                {
+                    int x0 = cuts[f], x1 = cuts[f + 1];
+                    int minX = x1, maxX = x0, minY = h, maxY = 0;
+                    for (int y = 0; y < h; y++)
+                    {
+                        for (int x = x0; x <= x1; x++)
+                        {
+                            if (bytes[y * stride + x * 4 + 3] > 32)
+                            {
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                            }
+                        }
+                    }
+                    if (maxX < minX || maxY < minY) { minX = x0; maxX = x1; minY = 0; maxY = h - 1; }
+                    int fw = maxX - minX + 1;
+                    int fh = maxY - minY + 1;
+                    if (fw > maxW) maxW = fw;
+                    if (fh > maxH) maxH = fh;
+                    var fb = new Bitmap(fw, fh, PixelFormat.Format32bppArgb);
+                    using (var g = Graphics.FromImage(fb))
+                    {
+                        g.DrawImage(rgba, new Rectangle(0, 0, fw, fh), new Rectangle(minX, minY, fw, fh), GraphicsUnit.Pixel);
+                    }
+                    frameBitmaps[f] = fb;
+                }
+            }
+
+            // 3. 공통 스케일로 1×N 표준 스트립 조립
+            double avail = cellSize - bottomMargin * 2;
+            double scale = Math.Min((cellSize * targetFill) / maxW, avail / maxH);
+
+            string outDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(outDir)) Directory.CreateDirectory(outDir);
+
+            using (var strip = new Bitmap(cellSize * frames, cellSize, PixelFormat.Format32bppArgb))
+            using (var gOut = Graphics.FromImage(strip))
+            {
+                gOut.Clear(Color.Transparent);
+                gOut.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                gOut.SmoothingMode = SmoothingMode.HighQuality;
+                gOut.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+                for (int i = 0; i < frames; i++)
+                {
+                    var fb = frameBitmaps[i];
+                    int dw = (int)Math.Round(fb.Width * scale);
+                    int dh = (int)Math.Round(fb.Height * scale);
+                    int dx = (i * cellSize) + (int)Math.Round((cellSize - dw) / 2.0);
+                    int dy = (alignY == "center")
+                        ? (int)Math.Round((cellSize - dh) / 2.0)
+                        : (cellSize - bottomMargin - dh);
+                    gOut.DrawImage(fb, new Rectangle(dx, dy, dw, dh), new Rectangle(0, 0, fb.Width, fb.Height), GraphicsUnit.Pixel);
+                    fb.Dispose();
+                }
+
+                strip.Save(outputPath, ImageFormat.Png);
+            }
+
+            return string.Format("OK: {0} ({1} frames, {2}x{2}, {3})", outputPath, frames, cellSize, modeTag);
+        }
+        finally
+        {
+            rgba.Dispose();
         }
     }
 }
-
-[System.Runtime.InteropServices.Marshal]::Copy($bytes, 0, $bd.Scan0, $bytes.Length)
-$rgba.UnlockBits($bd)
-
-# X축 불투명 픽셀 투영으로 N개 캐릭터 구간 탐지
-$colCounts = New-Object int[] $w
-for ($x = 0; $x -lt $w; $x++) {
-    $cnt = 0
-    for ($y = 0; $y -lt $h; $y++) {
-        if ($bytes[$y * $stride + $x * 4 + 3] -gt 40) { $cnt++ }
-    }
-    $colCounts[$x] = $cnt
+'@
 }
 
-# 연속 구간(세그먼트) 추출
-$segs = New-Object 'System.Collections.Generic.List[object]'
-$inSeg = $false
-$segStart = 0
-for ($x = 0; $x -lt $w; $x++) {
-    if ($colCounts[$x] -ge 3) {
-        if (-not $inSeg) { $inSeg = $true; $segStart = $x }
-    } else {
-        if ($inSeg) {
-            if (($x - $segStart) -ge [int]($w / ($Frames * 6))) {
-                $segs.Add(@{ x0 = $segStart; x1 = ($x - 1) })
-            }
-            $inSeg = $false
-        }
-    }
-}
-if ($inSeg -and ($w - $segStart) -ge [int]($w / ($Frames * 6))) {
-    $segs.Add(@{ x0 = $segStart; x1 = ($w - 1) })
-}
-
-# 세그먼트 수가 정확히 $Frames와 다르면 균등 분할 기반 보정(가장 얇은 골짜기 탐색)
-$boxes = New-Object 'System.Collections.Generic.List[object]'
-if ($segs.Count -eq $Frames) {
-    foreach ($s in $segs) { $boxes.Add($s) }
-} else {
-    $cuts = New-Object int[] ($Frames + 1)
-    $cuts[0] = 0
-    $cuts[$Frames] = $w - 1
-    for ($i = 1; $i -lt $Frames; $i++) {
-        $ideal = [int][Math]::Round(($w * $i) / [double]$Frames)
-        $searchR = [int][Math]::Max(8, [Math]::Round($w / ($Frames * 4)))
-        $bestX = $ideal
-        $bestVal = [int]::MaxValue
-        for ($x = [Math]::Max(1, $ideal - $searchR); $x -le [Math]::Min($w - 2, $ideal + $searchR); $x++) {
-            if ($colCounts[$x] -lt $bestVal) {
-                $bestVal = $colCounts[$x]
-                $bestX = $x
-            }
-        }
-        $cuts[$i] = $bestX
-    }
-    for ($i = 0; $i -lt $Frames; $i++) {
-        $boxes.Add(@{ x0 = $cuts[$i]; x1 = $cuts[$i + 1] })
-    }
-}
-
-# 각 프레임의 정밀 바운딩 박스 계산
-$frameRects = New-Object 'System.Collections.Generic.List[object]'
-$maxH = 1
-$maxW = 1
-foreach ($bx in $boxes) {
-    $minX = $bx.x1; $maxX = $bx.x0; $minY = $h; $maxY = 0
-    for ($y = 0; $y -lt $h; $y++) {
-        for ($x = $bx.x0; $x -le $bx.x1; $x++) {
-            if ($bytes[$y * $stride + $x * 4 + 3] -gt 32) {
-                if ($x -lt $minX) { $minX = $x }
-                if ($x -gt $maxX) { $maxX = $x }
-                if ($y -lt $minY) { $minY = $y }
-                if ($y -gt $maxY) { $maxY = $y }
-            }
-        }
-    }
-    if ($maxX -lt $minX -or $maxY -lt $minY) {
-        $minX = $bx.x0; $maxX = $bx.x1; $minY = 0; $maxY = $h - 1
-    }
-    $fw = $maxX - $minX + 1
-    $fh = $maxY - $minY + 1
-    if ($fw -gt $maxW) { $maxW = $fw }
-    if ($fh -gt $maxH) { $maxH = $fh }
-    $frameRects.Add(@{ x = $minX; y = $minY; w = $fw; h = $fh })
-}
-
-# 공통 스케일(전 프레임 일관된 신체 비율 유지!)로 1×N 표준 스트립 조립
-$avail = [double]($CellSize - $BottomMargin * 2)
-$scale = [Math]::Min(($CellSize * $TargetFill) / $maxW, $avail / $maxH)
-
-$outDir = Split-Path -Parent $OutputPath
-if ($outDir) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
-
-$strip = New-Object System.Drawing.Bitmap(($CellSize * $Frames), $CellSize, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-$gOut = [System.Drawing.Graphics]::FromImage($strip)
-$gOut.Clear([System.Drawing.Color]::Transparent)
-$gOut.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-$gOut.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
-$gOut.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-
-for ($i = 0; $i -lt $frameRects.Count; $i++) {
-    $fr = $frameRects[$i]
-    $dw = [int][Math]::Round($fr.w * $scale)
-    $dh = [int][Math]::Round($fr.h * $scale)
-    $dx = ($i * $CellSize) + [int][Math]::Round(($CellSize - $dw) / 2.0)
-    $dy = if ($AlignY -eq 'center') {
-        [int][Math]::Round(($CellSize - $dh) / 2.0)
-    } else {
-        $CellSize - $BottomMargin - $dh
-    }
-    $gOut.DrawImage(
-        $rgba,
-        (New-Object System.Drawing.Rectangle($dx, $dy, $dw, $dh)),
-        (New-Object System.Drawing.Rectangle($fr.x, $fr.y, $fr.w, $fr.h)),
-        [System.Drawing.GraphicsUnit]::Pixel
-    )
-}
-
-$gOut.Dispose()
-$rgba.Dispose()
-$strip.Save($OutputPath, [System.Drawing.Imaging.ImageFormat]::Png)
-$strip.Dispose()
-
-Write-Output "OK: $OutputPath ($Frames frames, ${CellSize}x${CellSize}, segs=$($segs.Count))"
+$msg = [AnimStripProcessorV2]::Process($InputPath, $OutputPath, $Frames, $CellSize, $TargetFill, $BottomMargin, $AlignY)
+Write-Output $msg

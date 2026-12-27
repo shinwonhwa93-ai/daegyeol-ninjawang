@@ -9,13 +9,18 @@
   const SPRITE_PROFILES = {
     ninja_nyang: {
       idle:   { url: '../assets/images/cats_anim/ninja_nyang_idle_4f.png',    frames: 4, seq: [0, 0, 1, 2, 1, 0, 0, 3], stepMs: 260 },
+      walk:   { url: '../assets/images/cats_anim/ninja_nyang_walk_4f.png',    frames: 4 },
       climb:  { url: '../assets/images/cats_anim/ninja_nyang_climb_4f.png',   frames: 4 },
+      attack: { url: '../assets/images/cats_anim/ninja_nyang_attack_4f.png',  frames: 4, releaseFrame: 1 },
       hit:    { url: '../assets/images/cats_anim/ninja_nyang_hit_2f.png',     frames: 2 },
       win:    { url: '../assets/images/cats_anim/ninja_nyang_winlose_4f.png', frames: 4, seq: [0, 1], stepMs: 420 },
       lose:   { url: '../assets/images/cats_anim/ninja_nyang_winlose_4f.png', frames: 4, seq: [2, 3], stepMs: 460 },
-      // walk / attack 4프레임 시트 추가 시 아래 주석 해제만으로 즉시 적용:
-      // walk:   { url: '../assets/images/cats_anim/ninja_nyang_walk_4f.png',   frames: 4 },
-      // attack: { url: '../assets/images/cats_anim/ninja_nyang_attack_4f.png', frames: 4, releaseFrame: 1 },
+    },
+    alley_nyang: {
+      idle:   { url: '../assets/images/cats_anim/alley_nyang_idle_4f.png',    frames: 4, seq: [0, 0, 1, 2, 1, 0, 0, 3], stepMs: 270 },
+      walk:   { url: '../assets/images/cats_anim/alley_nyang_walk_4f.png',    frames: 4 },
+      climb:  { url: '../assets/images/cats_anim/alley_nyang_climb_4f.png',   frames: 4 },
+      attack: { url: '../assets/images/cats_anim/alley_nyang_attack_4f.png',  frames: 4, releaseFrame: 1 },
     },
   };
 
