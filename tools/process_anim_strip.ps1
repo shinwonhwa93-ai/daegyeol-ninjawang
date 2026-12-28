@@ -240,7 +240,11 @@ public static class AnimStripProcessorV2
                     double bestDist = double.MaxValue;
                     for (int i = 0; i < frames; i++)
                     {
-                        double d = Math.Abs(c.Cx - mainBodies[i].Cx);
+                        var mb = mainBodies[i];
+                        double gapX = 0;
+                        if (c.MaxX < mb.MinX) gapX = mb.MinX - c.MaxX;
+                        else if (c.MinX > mb.MaxX) gapX = c.MinX - mb.MaxX;
+                        double d = gapX * 10000.0 + Math.Abs(c.Cx - mb.Cx);
                         if (d < bestDist) { bestDist = d; bestF = i; }
                     }
                     compToFrame[c.Id] = bestF;
